@@ -54,9 +54,11 @@ jobs:
             --distpath desktop/src-tauri/binaries --workpath build/pyi --specpath build/pyi `
             --paths . --exclude-module PySide6 --exclude-module tkinter `
             --collect-submodules uvicorn --collect-submodules nexusstep --collect-submodules websockets `
-            --collect-submodules pydantic_settings --collect-data nexusstep `
+            --collect-submodules pydantic_settings --collect-submodules fastapi --collect-submodules starlette `
+            --collect-submodules anyio --collect-submodules pydantic --collect-submodules h11 --collect-data nexusstep `
             installer/backend_entry.py
       - name: Test de fumée du backend empaqueté
+        env: { PYTHONIOENCODING: utf-8 }
         run: python tools/smoke_backend.py desktop/src-tauri/binaries/nexusstep-backend-x86_64-pc-windows-msvc.exe
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
