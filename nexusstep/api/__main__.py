@@ -23,8 +23,8 @@ def main() -> int:
     import uvicorn
     from .main import create_app
 
-    data = prepare_user_dir(Path(os.environ.get("NEXUSSTEP_DATA", user_data_dir())))
-    cfg = load_config(data / "config.yaml")
+    data = Path(os.environ.get("NEXUSSTEP_DATA", user_data_dir()))
+    cfg = load_config(prepare_user_dir(data))  # prepare_user_dir renvoie le chemin de config.yaml (copié de l'exemple au premier lancement)
     report = post_update(data, __version__, verify=lambda: _verify(cfg))
     service = AppService(cfg, Hub())
     app = create_app(settings, service)

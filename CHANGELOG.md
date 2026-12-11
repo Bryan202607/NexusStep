@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.11.7 — 2026-12-11
+- Backend empaqueté : config.example.yaml embarqué, chemin de configuration corrigé, test de démarrage du processus
+
 ## 0.11.6 — 2026-12-11
 - Rediffusion terminée = fin de passage (plus de faux CaptureError) ; relance automatique des tests temporels en CI
 
