@@ -92,6 +92,11 @@ class CameraGrabber:
         with self._lock:
             return (self._hist[-1][2], self._hist[-1][0], self._hist[-1][1]) if self._hist else None
 
+    @property
+    def ended(self) -> bool:
+        """Vrai quand une source fichier est épuisée (jamais pour une caméra : une caméra perdue reste une erreur)."""
+        return self.last_error == "fin du fichier" and not self._thread.is_alive()
+
     def _run(self) -> None:
         is_file = not isinstance(self.cfg.source, int) and not _is_url(self.cfg.source)
         cap = None
@@ -149,6 +154,10 @@ class MultiCapture:
     def _failed(self, cam_id: str) -> None:
         with self._mon_lock:
             self.monitor.mark_lost(cam_id)
+
+    def all_ended(self) -> bool:
+        """Toutes les sources sont des fichiers épuisés : la rediffusion est terminée, ce n'est pas une panne de caméra."""
+        return all(g.ended for g in self._grabbers.values())
 
     def sync_stats(self):
         with self._mon_lock:

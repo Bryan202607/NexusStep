@@ -1,6 +1,6 @@
 [package]
 name = "nexusstep-desktop"
-version = "0.11.5"
+version = "0.11.6"
 edition = "2021"
 description = "NexusStep : contrôle d'accès par analyse 3D de la démarche"
 

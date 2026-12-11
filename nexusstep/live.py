@@ -9,7 +9,7 @@ import numpy as np
 
 from .backends import Detections, NoWalker
 from .calibration.geometry import CalibrationError
-from .capture import MultiCapture
+from .capture import CaptureError, MultiCapture
 from .collage import make_thumb
 from .config import CameraConfig
 from .skeleton import INDEX
@@ -52,7 +52,14 @@ class LiveCapture:
         while True:
             if not recording and time.monotonic() > deadline:
                 raise NoWalker("Aucune personne détectée.")
-            sf = self._cap.read_synced(timeout=2.0)  # CaptureError : caméra perdue ou désynchronisée
+            try:
+                sf = self._cap.read_synced(timeout=2.0)  # CaptureError : caméra perdue ou désynchronisée
+            except CaptureError:
+                if not self._cap.all_ended():
+                    raise  # une vraie caméra perdue ne se rattrape jamais
+                if recording:  # fin d'une vidéo rejouée : le passage s'arrête là, il passe les mêmes contrôles de qualité
+                    break
+                raise NoWalker("Aucune personne détectée.") from None
             kps = {}
             for cid, frame in sf.frames.items():
                 size = self.expected_sizes.get(cid)

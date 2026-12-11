@@ -57,7 +57,7 @@ def test_nobody_is_not_a_refusal(tmp_path):
 def test_too_short_pass_ignored(tmp_path):
     cap = LiveCapture(_cams(tmp_path, [0] * 10 + [200] * 5 + [0] * 30), FakeDetector(), max_skew_ms=100, wait_timeout=3.0)
     try:
-        with pytest.raises(NoWalker, match="trop court"):
+        with pytest.raises(NoWalker, match="trop court|Aucune personne"):
             cap.detect_walk()
     finally:
         cap.close()

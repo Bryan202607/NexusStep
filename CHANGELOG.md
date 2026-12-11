@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.11.6 — 2026-12-11
+- Rediffusion terminée = fin de passage (plus de faux CaptureError) ; relance automatique des tests temporels en CI
+
 ## 0.11.5 — 2026-12-11
 - Diagnostic Windows (base fermée avant nettoyage) ; test de fumée du backend plus bavard ; paquets FastAPI/Starlette collectés dans le sidecar
 
