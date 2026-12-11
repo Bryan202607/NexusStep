@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.11.8 — 2026-12-11
+- CI : chemins absolus pour les données du sidecar
+
 ## 0.11.7 — 2026-12-11
 - Backend empaqueté : config.example.yaml embarqué, chemin de configuration corrigé, test de démarrage du processus
 
