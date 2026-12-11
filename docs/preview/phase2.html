@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>NexusStep 0.9.0 aperçu</title>
+<style>
+:root{--bg:#10141B;--s1:#181F29;--s2:#222C39;--a1:#3988FF;--a2:#36D5E8;--ok:#28C88B;--bad:#F05D68;--warn:#F0AA48;--tx:#E6EBF2;--mu:#8E9BAE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,Segoe UI,system-ui,sans-serif;padding:28px;width:1280px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:0 0 12px}
+.sub{color:var(--mu);margin-bottom:22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.p{background:var(--s1);border:1px solid var(--s2);border-radius:10px;padding:16px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw div{width:110px;height:54px;border-radius:6px;padding:6px;font:11px ui-monospace,Consolas,monospace;border:1px solid #0003;display:flex;align-items:flex-end}
+.b{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;margin-bottom:8px;font-weight:600;border:1px solid}
+.b small{font-weight:400;color:var(--mu);margin-left:auto}
+.g{background:#28C88B1f;border-color:var(--ok);color:var(--ok)}.r{background:#F05D681f;border-color:var(--bad);color:var(--bad)}
+.w{background:#F0AA481f;border-color:var(--warn);color:var(--warn)}.n{background:var(--s2);border-color:#3a475a;color:var(--tx)}
+table{width:100%;border-collapse:collapse;font:12px ui-monospace,Consolas,monospace}th{color:var(--mu);text-align:right;font-weight:600;padding:5px 6px;border-bottom:1px solid var(--s2)}
+td{text-align:right;padding:5px 6px;border-bottom:1px solid #222c3966}th:first-child,td:first-child{text-align:left}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}.st{padding:6px 10px;border-radius:999px;background:var(--s2);font-size:12px}.st.d{border:1px solid var(--ok);color:var(--ok)}.st.f{border:1px solid var(--bad);color:var(--bad)}
+.btn{display:inline-block;padding:7px 14px;border-radius:6px;background:var(--a1);color:#06101f;font-weight:700;margin-right:8px}.btn.o{background:none;border:1px solid var(--a2);color:var(--a2)}
+</style>
+<h1>NexusStep 0.9.0 — brique 9 : API, synchro, mises à jour</h1>
+<div class="sub">Aperçu de la Phase 2 (maquette statique des états produits par le nouveau code ; l'interface Tauri arrive en Phase 3)</div>
+<div class="grid">
+<div class="p"><h2>Design tokens</h2><div class="sw">
+<div style="background:#10141B;color:#8E9BAE">#10141B fond</div><div style="background:#181F29">#181F29</div><div style="background:#222C39">#222C39</div>
+<div style="background:#3988FF;color:#06101f">#3988FF</div><div style="background:#36D5E8;color:#06101f">#36D5E8</div>
+<div style="background:#28C88B;color:#06101f">#28C88B</div><div style="background:#F05D68;color:#06101f">#F05D68</div><div style="background:#F0AA48;color:#06101f">#F0AA48</div></div>
+<p style="margin:14px 0 8px"><span class="btn">Primaire</span><span class="btn o">Secondaire</span></p></div>
+<div class="p"><h2>Décision d'accès : 9 états (enum AccessState)</h2>
+<div class="b g">✔ ACCÈS AUTORISÉ<small>ACCESS_GRANTED</small></div>
+<div class="b r">✖ ACCÈS REFUSÉ · profil le plus proche : Alice<small>ACCESS_DENIED</small></div>
+<div class="b w">⚠ CALIBRATION REQUISE<small>CALIBRATION_REQUIRED</small></div>
+<div class="b w">⚠ DONNÉES INSUFFISANTES<small>INSUFFICIENT_DATA</small></div>
+<div class="b n">… En attente · Analyse · Caméras indisponibles · Erreur · Session interrompue</div></div>
+<div class="p"><h2>Supervision synchro (SyncMonitor.stats, tolérance 40 ms)</h2>
+<table><tr><th>Caméra</th><th>Images</th><th>Perdues</th><th>Latence p50/p95</th><th>Dérive</th><th>Décalage</th></tr>
+<tr><td>Cam 0 (réf.)</td><td>100</td><td class="ok">0</td><td>10,0 / 10,0 ms</td><td>0 ppm</td><td>0,0 ms</td></tr>
+<tr><td>Cam 1</td><td>90</td><td class="warn">10</td><td>12,0 / 12,0 ms</td><td class="warn">+100 ppm</td><td>+4,0 ms</td></tr></table>
+<div class="b w" style="margin-top:12px">Rejet avant triangulation : SYNC_REJECTED si écart &gt; tolérance<small>écart 52 ms &gt; 40 ms</small></div></div>
+<div class="p"><h2>Mise à jour 0.8.0 → 0.9.0 (run_update)</h2>
+<div class="steps"><span class="st d">① Arrêt</span><span class="st d">② Sauvegarde + empreintes</span><span class="st d">③ Migrations</span><span class="st d">④ Binaires</span><span class="st d">⑤ Vérification</span><span class="st d">⑥ Redémarrage</span></div>
+<p style="color:var(--mu);margin:14px 0 8px">Si ④ ou ⑤ échoue :</p>
+<div class="steps"><span class="st f">Échec vérification</span><span class="st d">Retour binaires</span><span class="st d">Restauration données</span></div></div>
+</div>

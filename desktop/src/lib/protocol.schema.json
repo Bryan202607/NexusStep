@@ -1,0 +1,578 @@
+{
+ "access_states": [
+  "ACCESS_GRANTED",
+  "ACCESS_DENIED",
+  "PENDING",
+  "ANALYSING",
+  "CAMERAS_UNAVAILABLE",
+  "CALIBRATION_REQUIRED",
+  "INSUFFICIENT_DATA",
+  "ERROR",
+  "SESSION_INTERRUPTED"
+ ],
+ "envelope": {
+  "additionalProperties": false,
+  "properties": {
+   "payload": {
+    "additionalProperties": true,
+    "title": "Payload",
+    "type": "object"
+   },
+   "session_id": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Session Id"
+   },
+   "ts": {
+    "title": "Ts",
+    "type": "integer"
+   },
+   "type": {
+    "enum": [
+     "pose3d",
+     "pose2d",
+     "measures",
+     "decision",
+     "sync",
+     "camera_status",
+     "notification",
+     "error"
+    ],
+    "title": "Type",
+    "type": "string"
+   },
+   "v": {
+    "default": 1,
+    "title": "V",
+    "type": "integer"
+   },
+   "wall": {
+    "title": "Wall",
+    "type": "string"
+   }
+  },
+  "required": [
+   "ts",
+   "wall",
+   "type",
+   "payload"
+  ],
+  "title": "Envelope",
+  "type": "object"
+ },
+ "payloads": {
+  "camera_status": {
+   "additionalProperties": false,
+   "properties": {
+    "cam_id": {
+     "title": "Cam Id",
+     "type": "string"
+    },
+    "detection": {
+     "default": false,
+     "title": "Detection",
+     "type": "boolean"
+    },
+    "fps": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Fps"
+    },
+    "height": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Height"
+    },
+    "last_error": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Last Error"
+    },
+    "latency_ms": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Latency Ms"
+    },
+    "state": {
+     "enum": [
+      "ok",
+      "degraded",
+      "lost",
+      "reconnecting",
+      "disabled"
+     ],
+     "title": "State",
+     "type": "string"
+    },
+    "width": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Width"
+    }
+   },
+   "required": [
+    "cam_id",
+    "state"
+   ],
+   "title": "CameraStatusPayload",
+   "type": "object"
+  },
+  "decision": {
+   "$defs": {
+    "AccessState": {
+     "enum": [
+      "ACCESS_GRANTED",
+      "ACCESS_DENIED",
+      "PENDING",
+      "ANALYSING",
+      "CAMERAS_UNAVAILABLE",
+      "CALIBRATION_REQUIRED",
+      "INSUFFICIENT_DATA",
+      "ERROR",
+      "SESSION_INTERRUPTED"
+     ],
+     "title": "AccessState",
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "nearest_profile": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Nearest Profile"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "signature_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Signature Key"
+    },
+    "state": {
+     "$ref": "#/$defs/AccessState"
+    }
+   },
+   "required": [
+    "state"
+   ],
+   "title": "DecisionPayload",
+   "type": "object"
+  },
+  "error": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "title": "Code",
+     "type": "string"
+    },
+    "message": {
+     "title": "Message",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "message"
+   ],
+   "title": "ErrorPayload",
+   "type": "object"
+  },
+  "measures": {
+   "$defs": {
+    "MeasureRow": {
+     "additionalProperties": false,
+     "properties": {
+      "category": {
+       "title": "Category",
+       "type": "string"
+      },
+      "corrected": {
+       "title": "Corrected",
+       "type": "number"
+      },
+      "deviation": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Deviation"
+      },
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "profile": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Profile"
+      },
+      "raw": {
+       "title": "Raw",
+       "type": "number"
+      },
+      "unit": {
+       "enum": [
+        "mm",
+        "steps/s",
+        "deg"
+       ],
+       "title": "Unit",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "category",
+      "raw",
+      "corrected",
+      "unit"
+     ],
+     "title": "MeasureRow",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "rows": {
+     "items": {
+      "$ref": "#/$defs/MeasureRow"
+     },
+     "title": "Rows",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rows"
+   ],
+   "title": "MeasuresPayload",
+   "type": "object"
+  },
+  "notification": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "title": "Code",
+     "type": "string"
+    },
+    "level": {
+     "enum": [
+      "info",
+      "warning",
+      "error"
+     ],
+     "title": "Level",
+     "type": "string"
+    },
+    "message": {
+     "title": "Message",
+     "type": "string"
+    }
+   },
+   "required": [
+    "level",
+    "code",
+    "message"
+   ],
+   "title": "NotificationPayload",
+   "type": "object"
+  },
+  "pose2d": {
+   "additionalProperties": false,
+   "properties": {
+    "cam_id": {
+     "title": "Cam Id",
+     "type": "string"
+    },
+    "frame_id": {
+     "title": "Frame Id",
+     "type": "integer"
+    },
+    "points": {
+     "items": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array"
+     },
+     "maxItems": 17,
+     "minItems": 17,
+     "title": "Points",
+     "type": "array"
+    }
+   },
+   "required": [
+    "cam_id",
+    "frame_id",
+    "points"
+   ],
+   "title": "Pose2DPayload",
+   "type": "object"
+  },
+  "pose3d": {
+   "additionalProperties": false,
+   "properties": {
+    "confidence": {
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 17,
+     "minItems": 17,
+     "title": "Confidence",
+     "type": "array"
+    },
+    "frame_ns": {
+     "title": "Frame Ns",
+     "type": "integer"
+    },
+    "points": {
+     "items": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "maxItems": 17,
+     "minItems": 17,
+     "title": "Points",
+     "type": "array"
+    },
+    "reproj_px": {
+     "items": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "maxItems": 17,
+     "minItems": 17,
+     "title": "Reproj Px",
+     "type": "array"
+    }
+   },
+   "required": [
+    "points",
+    "confidence",
+    "reproj_px",
+    "frame_ns"
+   ],
+   "title": "Pose3DPayload",
+   "type": "object"
+  },
+  "sync": {
+   "$defs": {
+    "CamSync": {
+     "additionalProperties": false,
+     "properties": {
+      "cam_id": {
+       "title": "Cam Id",
+       "type": "string"
+      },
+      "drift_ppm": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Drift Ppm"
+      },
+      "frames": {
+       "title": "Frames",
+       "type": "integer"
+      },
+      "latency_ms_p50": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Latency Ms P50"
+      },
+      "latency_ms_p95": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Latency Ms P95"
+      },
+      "lost": {
+       "title": "Lost",
+       "type": "integer"
+      },
+      "offset_ms": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Offset Ms"
+      }
+     },
+     "required": [
+      "cam_id",
+      "frames",
+      "lost",
+      "latency_ms_p50",
+      "latency_ms_p95",
+      "drift_ppm",
+      "offset_ms"
+     ],
+     "title": "CamSync",
+     "type": "object"
+    }
+   },
+   "additionalProperties": false,
+   "properties": {
+    "cameras": {
+     "items": {
+      "$ref": "#/$defs/CamSync"
+     },
+     "title": "Cameras",
+     "type": "array"
+    },
+    "ok": {
+     "title": "Ok",
+     "type": "boolean"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "skew_ms": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Skew Ms"
+    },
+    "tolerance_ms": {
+     "title": "Tolerance Ms",
+     "type": "number"
+    }
+   },
+   "required": [
+    "tolerance_ms",
+    "skew_ms",
+    "ok",
+    "cameras"
+   ],
+   "title": "SyncPayload",
+   "type": "object"
+  }
+ },
+ "version": 1
+}

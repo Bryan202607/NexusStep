@@ -1,0 +1,336 @@
+{
+  "app": {
+    "name": "NexusStep"
+  },
+  "access": {
+    "granted": "ACCESS GRANTED",
+    "denied": "ACCESS DENIED",
+    "pending": "Waiting for a pass",
+    "analysing": "Analysing",
+    "camerasUnavailable": "Cameras unavailable",
+    "calibrationRequired": "Calibration required",
+    "insufficientData": "Insufficient data",
+    "error": "Error",
+    "sessionInterrupted": "Session interrupted",
+    "nearest": "Nearest profile"
+  },
+  "viewport": {
+    "views": {
+      "front": "Front",
+      "side": "Right",
+      "back": "Back",
+      "top": "Top",
+      "perspective": "Perspective",
+      "orthographic": "Orthographic",
+      "left": "Left",
+      "bottom": "Bottom"
+    },
+    "reset": "Reset view",
+    "modes": {
+      "skeleton": "Skeleton only",
+      "cameras": "Cameras only",
+      "both": "Skeleton + cameras",
+      "spatial": "Full spatial view",
+      "calibration": "Calibration technical view"
+    },
+    "styles": {
+      "classic": "Classic",
+      "technical": "Technical",
+      "minimal": "Minimal",
+      "diagnostic": "Diagnostic"
+    },
+    "notCalibrated": "Not calibrated",
+    "left": "Left",
+    "right": "Right",
+    "trails": "Foot trails",
+    "live": "Live",
+    "frozen": "Frozen",
+    "freeze": "Freeze the 3D view",
+    "resume": "Resume live",
+    "hide": "Hide the 3D view",
+    "show": "Show the live 3D view",
+    "ortho": "Toggle perspective / orthographic (5)",
+    "fromCamera": "View from a calibrated camera (0)",
+    "shortcuts": "3D view: Blender-style shortcuts (numpad) — 1 front, 3 side, 7 top, Ctrl = opposite, 5 ortho, 0 camera, 4/6/8/2 orbit, . frame, +/− zoom"
+  },
+  "video": {
+    "title": "Live video",
+    "mosaic": "2×2 mosaic",
+    "fullscreen": "Full screen",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "minimize": "Minimise",
+    "restore": "Restore",
+    "maximize": "Maximise",
+    "hide": "Hide",
+    "show": "Show video",
+    "fps": "fps",
+    "latency": "Latency",
+    "detection": "Detection",
+    "state": "State"
+  },
+  "measures": {
+    "title": "Measurements",
+    "name": "Measure",
+    "raw": "Raw",
+    "balance": "Balance",
+    "corrected": "Corrected",
+    "profile": "Profile",
+    "deviation": "Deviation"
+  },
+  "session": {
+    "start": "Start session",
+    "stop": "Stop",
+    "simulate": "Test mode"
+  },
+  "auth": {
+    "title": "Sign in",
+    "user": "Username",
+    "password": "Password",
+    "signIn": "Sign in",
+    "changeTitle": "New password",
+    "mustChange": "First sign-in: choose a new password before continuing.",
+    "newPassword": "New password",
+    "confirm": "Confirm",
+    "change": "Change password",
+    "issue": {
+      "tooShort": "At least 8 characters.",
+      "sameAsOld": "Choose a password different from the current one.",
+      "mismatch": "The two entries differ."
+    },
+    "updateRolledBack": "The last update failed: your data was restored.",
+    "updateFailed": "The update failed and so did the restore: contact support (backup kept)."
+  },
+  "nav": {
+    "live": "Live monitoring",
+    "profiles": "Biometric profiles",
+    "enrol": "Enrolment",
+    "history": "History",
+    "unavailable": "This page is not available in this version yet.",
+    "logout": "Sign out",
+    "cameras": "Cameras and calibration",
+    "settings": "Settings",
+    "admin": "Administration",
+    "security": "Security and privacy",
+    "help": "Help",
+    "about": "About",
+    "notifications": "Notifications"
+  },
+  "profiles": {
+    "title": "Biometric profiles",
+    "empty": "No profile enrolled.",
+    "active": "Active",
+    "inactive": "Disabled",
+    "activate": "Enable",
+    "deactivate": "Disable",
+    "delete": "Delete",
+    "confirmDelete": "Permanently delete profile \"{{id}}\"? This cannot be undone and will be logged.",
+    "deleted": "Profile deleted.",
+    "error": "Action refused: {{msg}}"
+  },
+  "history": {
+    "title": "Access history",
+    "time": "Date",
+    "result": "Result",
+    "profile": "Profile",
+    "nearest": "Nearest",
+    "rms": "Deviation",
+    "note": "Note",
+    "actor": "Operator",
+    "all": "All",
+    "granted": "Granted",
+    "denied": "Denied",
+    "search": "Search",
+    "granted_n": "{{n}} granted",
+    "denied_n": "{{n}} denied",
+    "total_n": "{{n}} passes",
+    "green": "Granted",
+    "red": "Denied",
+    "empty": "No passes."
+  },
+  "enrol": {
+    "title": "Enrol a person",
+    "start": "Start",
+    "startSim": "Simulation mode (nothing is saved)",
+    "cancel": "Cancel",
+    "next": "Continue",
+    "simBanner": "SIMULATION: no profile will be saved.",
+    "steps": {
+      "consent": "Consent",
+      "identity": "Identity",
+      "prerequisites": "Prerequisites",
+      "instructions": "Instructions",
+      "walk1": "Walk 1",
+      "walk2": "Walk 2",
+      "walk3": "Walk 3",
+      "review": "Review"
+    },
+    "consentText": "NexusStep will measure this person's gait (segment lengths, cadence, knee flexion) to create a biometric profile used for access control. Video images are not kept; only the profile measurements are encrypted and stored. The person may withdraw consent at any time: the profile is then effectively deleted and the deletion is logged. [Text to be legally validated before any real use.]",
+    "consentCheck": "The person concerned has read this notice and explicitly consents to enrolment.",
+    "userId": "Profile identifier",
+    "idIssue": {
+      "empty": "Identifier required.",
+      "tooLong": "64 characters maximum.",
+      "control": "Control characters are not allowed."
+    },
+    "prereqText": "Calibrated cameras and a validated scale are required in an official session.",
+    "instr": "Ask the person to walk normally from one end of the corridor to the other, without stopping, alone in the cameras' field of view.",
+    "walk": "Measure the walk",
+    "walkDone": "Walk measured",
+    "walksLeft": "At least {{n}} more walk(s)",
+    "extraWalk": "Add a walk",
+    "walkCount": "{{n}} walk(s) measured",
+    "unstable": "Irregular walk: do another walk",
+    "measure": "Measure",
+    "mean": "Mean",
+    "std": "Std dev",
+    "tol": "Tolerance",
+    "save": "Save profile",
+    "saved": "Profile saved. Measured walks were erased from memory.",
+    "again": "Enrol another person",
+    "error": "{{msg}}"
+  },
+  "admin": {
+    "title": "Administration",
+    "accounts": "Accounts",
+    "revoked": "Revoked",
+    "revoke": "Revoke",
+    "confirmRevoke": "Revoke account '{{u}}'?",
+    "username": "Username",
+    "password": "Password",
+    "role": "Role",
+    "create": "Create account",
+    "target": "Account",
+    "newName": "New name",
+    "newPassword": "New password",
+    "changeCreds": "Change credentials",
+    "integrity": "Integrity",
+    "verify": "Verify",
+    "intact": "Intact",
+    "audit": "Audit log",
+    "done": "Done.",
+    "weak": "Password too short (8 characters minimum)."
+  },
+  "settings": {
+    "language": "Language",
+    "tolerance": "Tolerance coefficient (k standard deviations)",
+    "toleranceHelp": "The larger k is, the more permissive access becomes. Restricted to authorised roles; every change is logged.",
+    "save": "Save"
+  },
+  "cameras": {
+    "calibrated": "Calibrated",
+    "balanceOk": "Scale validated",
+    "balanceMissing": "Scale missing: required in an official session.",
+    "howto": "Calibration is done with the engine tools (intrinsics, pose, scale). This page only shows the state."
+  },
+  "info": {
+    "legalNotice": "Template texts to be validated by legal counsel (GDPR, Cameroonian law, US law) before any commercial use.",
+    "security": {
+      "items": [
+        "Video images are never recorded: only the gait measurements of the profile are encrypted (AES-256-GCM) and signed.",
+        "Passwords protected with Argon2id; signed (Ed25519), chained audit log; integrity check at startup.",
+        "Every enrolment requires explicit, logged consent; withdrawing consent effectively deletes the profile, with a trace.",
+        "The application sends no biometric data off the machine.",
+        "Terms of use, end-user licence and privacy policy: to be drafted and legally validated."
+      ]
+    },
+    "help": {
+      "items": [
+        "Live monitoring: start official monitoring (calibrated cameras required) or simulation (nothing is saved).",
+        "Enrolment: 8 steps, at least 3 walks; the person walks normally, alone in the cameras' view.",
+        "Access is granted only when the decision is 'ACCESS GRANTED'; any other state denies access.",
+        "Initial password admin / admin: change it at first sign-in."
+      ]
+    },
+    "about": {
+      "items": [
+        "Access control by 3D gait analysis.",
+        "Python engine (4 synchronised cameras, 17 joints, 14 measures); Tauri + React interface."
+      ]
+    }
+  },
+  "notifications": {
+    "markRead": "Mark all as read",
+    "clear": "Clear",
+    "empty": "No notifications."
+  },
+  "help": {
+    "guide": "User guide",
+    "assistant": "Diagnostic assistant",
+    "noResult": "No section matches.",
+    "frOnly": "The guide is available in French only for now."
+  },
+  "assistant": {
+    "recheck": "Run diagnostic again",
+    "copy": "Copy report",
+    "copied": "Report copied",
+    "allGood": "No problem detected.",
+    "noIntegrity": "Integrity not checked (administration rights required).",
+    "fix": {
+      "backend": {
+        "title": "Connection to the engine lost",
+        "steps": [
+          "Close and reopen NexusStep.",
+          "If it persists, read %APPDATA%\\NexusStep\\nexusstep.log.",
+          "Check that no antivirus blocks the engine."
+        ]
+      },
+      "cameras": {
+        "title": "Cameras unavailable",
+        "steps": [
+          "Check cables and power of the four cameras.",
+          "Close any other application using the cameras.",
+          "Check the camera identifiers in config.yaml, then restart."
+        ]
+      },
+      "calibration": {
+        "title": "Calibration incomplete",
+        "steps": [
+          "Run: python -m nexusstep.calibration intrinsics camN (once per camera, at the working resolution).",
+          "Run: python -m nexusstep.calibration extrinsics with the target flat on the floor, visible to all 4 cameras.",
+          "Come back here and run the diagnostic again."
+        ]
+      },
+      "balance": {
+        "title": "Scale missing",
+        "steps": [
+          "Measure a few people whose real lengths (mm) are known.",
+          "Save the scale with the engine tools.",
+          "It is required for official monitoring and enrolment."
+        ]
+      },
+      "sync": {
+        "title": "Camera synchronisation out of tolerance",
+        "steps": [
+          "Check that the four cameras run at the same frame rate.",
+          "Reduce the computer load (other applications, resolution).",
+          "Use separate USB ports or a powered hub."
+        ]
+      },
+      "insufficient": {
+        "title": "Insufficient data",
+        "steps": [
+          "Have the person walk from one end to the other without stopping.",
+          "One person only in view, legs visible to at least two cameras.",
+          "Check the lighting and repeat the pass."
+        ]
+      },
+      "integrity": {
+        "title": "Database integrity compromised",
+        "steps": [
+          "Do not use official monitoring.",
+          "Restore the latest backup (backups folder in %APPDATA%\\NexusStep).",
+          "Contact support with the report copied above."
+        ]
+      },
+      "error": {
+        "title": "Error or interrupted session",
+        "steps": [
+          "Stop and restart the session.",
+          "Read the technical log nexusstep.log.",
+          "If the error returns, copy the report and contact support."
+        ]
+      }
+    }
+  }
+}

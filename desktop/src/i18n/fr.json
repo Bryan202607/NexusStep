@@ -1,0 +1,336 @@
+{
+  "app": {
+    "name": "NexusStep"
+  },
+  "access": {
+    "granted": "ACCÈS AUTORISÉ",
+    "denied": "ACCÈS REFUSÉ",
+    "pending": "En attente d'un passage",
+    "analysing": "Analyse en cours",
+    "camerasUnavailable": "Caméras indisponibles",
+    "calibrationRequired": "Calibration requise",
+    "insufficientData": "Données insuffisantes",
+    "error": "Erreur",
+    "sessionInterrupted": "Session interrompue",
+    "nearest": "Profil le plus proche"
+  },
+  "viewport": {
+    "views": {
+      "front": "Face",
+      "side": "Droite",
+      "back": "Arrière",
+      "top": "Dessus",
+      "perspective": "Perspective",
+      "orthographic": "Orthographique",
+      "left": "Gauche",
+      "bottom": "Dessous"
+    },
+    "reset": "Réinitialiser la vue",
+    "modes": {
+      "skeleton": "Brindille seule",
+      "cameras": "Caméras seules",
+      "both": "Brindille + caméras",
+      "spatial": "Vue spatiale complète",
+      "calibration": "Vue technique calibration"
+    },
+    "styles": {
+      "classic": "Classique",
+      "technical": "Technique",
+      "minimal": "Minimaliste",
+      "diagnostic": "Diagnostic"
+    },
+    "notCalibrated": "Non calibrée",
+    "left": "Gauche",
+    "right": "Droite",
+    "trails": "Trajectoires des pieds",
+    "live": "Direct",
+    "frozen": "Figé",
+    "freeze": "Figer la vue 3D",
+    "resume": "Reprendre le direct",
+    "hide": "Masquer la vue 3D",
+    "show": "Afficher la vue 3D en direct",
+    "ortho": "Basculer perspective / orthographique (5)",
+    "fromCamera": "Voir depuis une caméra calibrée (0)",
+    "shortcuts": "Vue 3D : raccourcis façon Blender (pavé numérique) — 1 face, 3 côté, 7 dessus, Ctrl = opposé, 5 ortho, 0 caméra, 4/6/8/2 orbite, . cadrer, +/− zoom"
+  },
+  "video": {
+    "title": "Vidéo temps réel",
+    "mosaic": "Mosaïque 2×2",
+    "fullscreen": "Plein écran",
+    "pin": "Épingler",
+    "unpin": "Détacher",
+    "minimize": "Réduire",
+    "restore": "Restaurer",
+    "maximize": "Agrandir",
+    "hide": "Masquer",
+    "show": "Afficher la vidéo",
+    "fps": "ips",
+    "latency": "Latence",
+    "detection": "Détection",
+    "state": "État"
+  },
+  "measures": {
+    "title": "Mesures",
+    "name": "Mesure",
+    "raw": "Brut",
+    "balance": "Balance",
+    "corrected": "Corrigé",
+    "profile": "Profil",
+    "deviation": "Écart"
+  },
+  "session": {
+    "start": "Démarrer la session",
+    "stop": "Arrêter",
+    "simulate": "Mode test"
+  },
+  "auth": {
+    "title": "Connexion",
+    "user": "Identifiant",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "changeTitle": "Nouveau mot de passe",
+    "mustChange": "Premier accès : choisissez un nouveau mot de passe avant de continuer.",
+    "newPassword": "Nouveau mot de passe",
+    "confirm": "Confirmer",
+    "change": "Changer le mot de passe",
+    "issue": {
+      "tooShort": "8 caractères minimum.",
+      "sameAsOld": "Choisissez un mot de passe différent de l'actuel.",
+      "mismatch": "Les deux saisies diffèrent."
+    },
+    "updateRolledBack": "La dernière mise à jour a échoué : vos données ont été restaurées.",
+    "updateFailed": "La mise à jour a échoué et la restauration aussi : contactez l'assistance (sauvegarde conservée)."
+  },
+  "nav": {
+    "live": "Surveillance en direct",
+    "profiles": "Profils biométriques",
+    "enrol": "Enrôlement",
+    "history": "Historique",
+    "unavailable": "Cette page n'est pas encore disponible dans cette version.",
+    "logout": "Quitter",
+    "cameras": "Caméras et calibration",
+    "settings": "Paramètres",
+    "admin": "Administration",
+    "security": "Sécurité et confidentialité",
+    "help": "Aide",
+    "about": "À propos",
+    "notifications": "Notifications"
+  },
+  "profiles": {
+    "title": "Profils biométriques",
+    "empty": "Aucun profil enregistré.",
+    "active": "Actif",
+    "inactive": "Désactivé",
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer définitivement le profil « {{id}} » ? Cette action est irréversible et sera tracée au journal.",
+    "deleted": "Profil supprimé.",
+    "error": "Action refusée : {{msg}}"
+  },
+  "history": {
+    "title": "Historique des passages",
+    "time": "Date",
+    "result": "Résultat",
+    "profile": "Profil",
+    "nearest": "Plus proche",
+    "rms": "Écart",
+    "note": "Note",
+    "actor": "Opérateur",
+    "all": "Tous",
+    "granted": "Autorisés",
+    "denied": "Refusés",
+    "search": "Rechercher",
+    "granted_n": "{{n}} autorisés",
+    "denied_n": "{{n}} refusés",
+    "total_n": "{{n}} passages",
+    "green": "Autorisé",
+    "red": "Refusé",
+    "empty": "Aucun passage."
+  },
+  "enrol": {
+    "title": "Enrôlement d'une personne",
+    "start": "Commencer",
+    "startSim": "Mode simulation (rien n'est enregistré)",
+    "cancel": "Annuler",
+    "next": "Continuer",
+    "simBanner": "SIMULATION : aucun profil ne sera enregistré.",
+    "steps": {
+      "consent": "Consentement",
+      "identity": "Identité",
+      "prerequisites": "Prérequis",
+      "instructions": "Consignes",
+      "walk1": "Marche 1",
+      "walk2": "Marche 2",
+      "walk3": "Marche 3",
+      "review": "Vérification"
+    },
+    "consentText": "NexusStep va mesurer la démarche de cette personne (longueurs de segments, cadence, flexion des genoux) afin de créer un profil biométrique servant au contrôle d'accès. Les images vidéo ne sont pas conservées ; seules les mesures du profil sont chiffrées et stockées. La personne peut retirer son consentement à tout moment : son profil est alors supprimé effectivement et la suppression est tracée. [Texte à faire valider juridiquement avant tout usage réel.]",
+    "consentCheck": "La personne concernée a lu cet avis et consent explicitement à l'enrôlement.",
+    "userId": "Identifiant du profil",
+    "idIssue": {
+      "empty": "Identifiant obligatoire.",
+      "tooLong": "64 caractères au maximum.",
+      "control": "Caractères de contrôle interdits."
+    },
+    "prereqText": "Caméras calibrées et balance validée sont exigées en session officielle.",
+    "instr": "Demander à la personne de marcher normalement, d'un bout à l'autre du couloir, sans s'arrêter, seule dans le champ des caméras.",
+    "walk": "Mesurer la marche",
+    "walkDone": "Marche mesurée",
+    "walksLeft": "Encore {{n}} marche(s) minimum",
+    "extraWalk": "Ajouter une marche",
+    "walkCount": "{{n}} marche(s) mesurée(s)",
+    "unstable": "Marche irrégulière : refaire une marche",
+    "measure": "Mesure",
+    "mean": "Moyenne",
+    "std": "Écart-type",
+    "tol": "Tolérance",
+    "save": "Enregistrer le profil",
+    "saved": "Profil enregistré. Les marches mesurées ont été effacées de la mémoire.",
+    "again": "Enrôler une autre personne",
+    "error": "{{msg}}"
+  },
+  "admin": {
+    "title": "Administration",
+    "accounts": "Comptes",
+    "revoked": "Révoqué",
+    "revoke": "Révoquer",
+    "confirmRevoke": "Révoquer le compte « {{u}} » ?",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "role": "Rôle",
+    "create": "Créer le compte",
+    "target": "Compte",
+    "newName": "Nouveau nom",
+    "newPassword": "Nouveau mot de passe",
+    "changeCreds": "Modifier les identifiants",
+    "integrity": "Intégrité",
+    "verify": "Vérifier",
+    "intact": "Intègre",
+    "audit": "Journal d'audit",
+    "done": "Opération effectuée.",
+    "weak": "Mot de passe trop court (8 caractères minimum)."
+  },
+  "settings": {
+    "language": "Langue",
+    "tolerance": "Coefficient de tolérance (k écarts-types)",
+    "toleranceHelp": "Plus k est grand, plus l'accès est permissif. Réservé aux rôles autorisés ; chaque changement est tracé.",
+    "save": "Enregistrer"
+  },
+  "cameras": {
+    "calibrated": "Calibrée",
+    "balanceOk": "Balance validée",
+    "balanceMissing": "Balance absente : requise en session officielle.",
+    "howto": "La calibration s'effectue avec les outils du moteur (étalonnage intrinsèque, pose, balance). Cette page affiche seulement l'état."
+  },
+  "info": {
+    "legalNotice": "Modèles de textes à faire valider par un conseil juridique (RGPD, droit camerounais, droit américain) avant tout usage commercial.",
+    "security": {
+      "items": [
+        "Les images vidéo ne sont jamais enregistrées : seules les mesures de démarche du profil sont chiffrées (AES-256-GCM) et signées.",
+        "Mots de passe protégés par Argon2id ; journal d'audit signé (Ed25519) et chaîné ; vérification d'intégrité au démarrage.",
+        "Chaque enrôlement exige un consentement explicite, tracé ; le retrait du consentement supprime effectivement le profil, avec trace.",
+        "L'application n'envoie aucune donnée biométrique hors de la machine.",
+        "Conditions générales d'utilisation, licence utilisateur final et politique de confidentialité : à rédiger et faire valider juridiquement."
+      ]
+    },
+    "help": {
+      "items": [
+        "Surveillance en direct : lancer la surveillance officielle (caméras calibrées requises) ou la simulation (rien n'est enregistré).",
+        "Enrôlement : 8 étapes, au moins 3 marches ; la personne doit marcher normalement, seule dans le champ des caméras.",
+        "Accès autorisé uniquement si la décision est « ACCÈS AUTORISÉ » ; tout autre état refuse l'accès.",
+        "Mot de passe initial admin / admin : à changer dès la première connexion."
+      ]
+    },
+    "about": {
+      "items": [
+        "Contrôle d'accès par analyse 3D de la démarche.",
+        "Moteur Python (4 caméras synchronisées, 17 articulations, 14 mesures) ; interface Tauri + React."
+      ]
+    }
+  },
+  "notifications": {
+    "markRead": "Tout marquer comme lu",
+    "clear": "Effacer",
+    "empty": "Aucune notification."
+  },
+  "help": {
+    "guide": "Guide d'utilisation",
+    "assistant": "Assistant de diagnostic",
+    "noResult": "Aucune section ne correspond.",
+    "frOnly": "Le guide est disponible en français uniquement pour l'instant."
+  },
+  "assistant": {
+    "recheck": "Relancer le diagnostic",
+    "copy": "Copier le rapport",
+    "copied": "Rapport copié",
+    "allGood": "Aucun problème détecté.",
+    "noIntegrity": "Intégrité non vérifiée (droits d'administration requis).",
+    "fix": {
+      "backend": {
+        "title": "Liaison avec le moteur perdue",
+        "steps": [
+          "Fermer puis rouvrir NexusStep.",
+          "Si le problème persiste, consulter %APPDATA%\\NexusStep\\nexusstep.log.",
+          "Vérifier qu'aucun antivirus ne bloque le moteur."
+        ]
+      },
+      "cameras": {
+        "title": "Caméras indisponibles",
+        "steps": [
+          "Vérifier les câbles et l'alimentation des quatre caméras.",
+          "Fermer toute autre application qui utilise les caméras.",
+          "Contrôler les identifiants des caméras dans config.yaml, puis relancer."
+        ]
+      },
+      "calibration": {
+        "title": "Calibration incomplète",
+        "steps": [
+          "Lancer : python -m nexusstep.calibration intrinsics camN (une fois par caméra, à la résolution d'usage).",
+          "Lancer : python -m nexusstep.calibration extrinsics avec la mire à plat au sol, visible des 4 caméras.",
+          "Revenir ici et relancer le diagnostic."
+        ]
+      },
+      "balance": {
+        "title": "Balance absente",
+        "steps": [
+          "Mesurer quelques personnes dont les longueurs réelles (mm) sont connues.",
+          "Enregistrer la balance avec les outils du moteur.",
+          "Elle est exigée pour la surveillance et l'enrôlement officiels."
+        ]
+      },
+      "sync": {
+        "title": "Synchronisation des caméras hors tolérance",
+        "steps": [
+          "Vérifier que les quatre caméras tournent à la même cadence.",
+          "Réduire la charge de l'ordinateur (autres applications, résolution).",
+          "Brancher les caméras sur des ports USB distincts ou un concentrateur alimenté."
+        ]
+      },
+      "insufficient": {
+        "title": "Données insuffisantes",
+        "steps": [
+          "Faire marcher la personne d'un bout à l'autre, sans s'arrêter.",
+          "Une seule personne dans le champ, jambes visibles par au moins deux caméras.",
+          "Vérifier l'éclairage et recommencer le passage."
+        ]
+      },
+      "integrity": {
+        "title": "Intégrité de la base compromise",
+        "steps": [
+          "Ne pas utiliser la surveillance officielle.",
+          "Restaurer la dernière sauvegarde (dossier backups de %APPDATA%\\NexusStep).",
+          "Contacter le support avec le rapport copié ci-dessus."
+        ]
+      },
+      "error": {
+        "title": "Erreur ou session interrompue",
+        "steps": [
+          "Arrêter puis relancer la session.",
+          "Consulter le journal technique nexusstep.log.",
+          "Si l'erreur revient, copier le rapport et contacter le support."
+        ]
+      }
+    }
+  }
+}

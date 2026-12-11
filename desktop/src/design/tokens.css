@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ns-bg: #10141b; --ns-s1: #181f29; --ns-s2: #222c39; --ns-line: #2f3b4b; --ns-fg: #e6ebf2; --ns-mute: #8e9bae;
+  --ns-accent: #3988ff; --ns-accent2: #36d5e8; --ns-ok: #28c88b; --ns-bad: #f05d68; --ns-warn: #f0aa48;
+}
+html, body, #root { height: 100%; margin: 0; background: var(--ns-bg); color: var(--ns-fg); font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--ns-accent2); outline-offset: 2px; }          /* focus toujours visible (WCAG 2.4.7) */
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+[dir="rtl"] .ns-flip { transform: scaleX(-1); }
