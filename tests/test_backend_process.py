@@ -27,13 +27,36 @@ def test_backend_process_starts_and_stops_cleanly(tmp_path):
             p.kill()
 
 
-def test_cors_preflight_for_tauri_origin():
-    from fastapi.testclient import TestClient
+def _options(app, origin: str) -> dict[str, str]:
+    """Requête OPTIONS directe sur l'application ASGI (aucune dépendance de test supplémentaire)."""
+    import asyncio
 
+    async def run() -> dict[str, str]:
+        headers = {"origin": origin, "access-control-request-method": "POST",
+                   "access-control-request-headers": "authorization,content-type,x-session", "host": "127.0.0.1"}
+        scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "OPTIONS", "path": "/api/v1/auth/login",
+                 "raw_path": b"/api/v1/auth/login", "query_string": b"", "scheme": "http", "server": ("127.0.0.1", 80), "client": ("127.0.0.1", 1),
+                 "root_path": "", "headers": [(k.encode(), v.encode()) for k, v in headers.items()]}
+        out: dict[str, str] = {}
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(msg):
+            if msg["type"] == "http.response.start":
+                out["status"] = str(msg["status"])
+                out.update({k.decode(): v.decode() for k, v in msg["headers"]})
+
+        await app(scope, receive, send)
+        return out
+
+    return asyncio.run(run())
+
+
+def test_cors_preflight_for_tauri_origin():
     from nexusstep.api.main import create_app
     from nexusstep.api.settings import ApiSettings
-    c = TestClient(create_app(ApiSettings(token="t" * 40)))
-    h = {"Origin": "http://tauri.localhost", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-session"}
-    r = c.options("/api/v1/auth/login", headers=h)
-    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "http://tauri.localhost"
-    assert "access-control-allow-origin" not in c.options("/api/v1/auth/login", headers={**h, "Origin": "http://evil.example"}).headers
+    app = create_app(ApiSettings(token="t" * 40))
+    ok = _options(app, "http://tauri.localhost")
+    assert ok["status"] == "200" and ok["access-control-allow-origin"] == "http://tauri.localhost"
+    assert "access-control-allow-origin" not in _options(app, "http://evil.example")
