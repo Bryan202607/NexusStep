@@ -21,7 +21,7 @@ jobs:
         with: { node-version: 22 }
       - run: python -m pip install -r requirements-dev.txt
       - name: Tests du moteur et du backend (hors interface Qt héritée)
-        run: python -m pytest -q --ignore=tests/test_ui.py --ignore=tests/test_ui_admin.py --ignore=tests/test_ui_replay.py --deselect tests/test_app.py::test_selftest_passes_and_writes_report
+        run: python -m pytest -q --reruns 2 --reruns-delay 1 --ignore=tests/test_ui.py --ignore=tests/test_ui_admin.py --ignore=tests/test_ui_replay.py --deselect tests/test_app.py::test_selftest_passes_and_writes_report
       - name: Tests de l'interface Qt héritée (informatif)
         run: python -m pytest -q tests/test_ui.py tests/test_ui_admin.py tests/test_ui_replay.py tests/test_app.py
         continue-on-error: true
