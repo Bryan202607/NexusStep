@@ -109,10 +109,11 @@ def selftest(report: Path | None = None) -> int:
 
     def database() -> str:
         with tempfile.TemporaryDirectory() as tmp:
-            db = SecureDB.initialize(Path(tmp) / "t.db")
-            session = db.login("admin", "admin")
-            db.change_own_password(session, "admin", "Diagnostic#2026")
-            return f"base chiffrée créée, rotation des clés, intégrité {'OK' if not db.verify_integrity(True) else 'KO'}"
+            with SecureDB.initialize(Path(tmp) / "t.db") as db:  # fermée avant le nettoyage : Windows refuse de supprimer un fichier ouvert
+                session = db.login("admin", "admin")
+                db.change_own_password(session, "admin", "Diagnostic#2026")
+                verdict = "OK" if not db.verify_integrity(True) else "KO"
+            return f"base chiffrée créée, rotation des clés, intégrité {verdict}"
 
     def interface() -> str:
         from PySide6.QtWidgets import QApplication

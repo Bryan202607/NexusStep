@@ -35,7 +35,14 @@ def main(exe: str) -> int:
                              stderr=subprocess.PIPE, text=True)
         try:
             line = p.stdout.readline()  # bloque jusqu'à la ligne d'état ; le délai global est celui de CI
-            assert line.startswith(READY), f"ligne d'état absente : {line!r} / {p.stderr.read() if p.poll() is not None else ''}"
+            if not line.startswith(READY):
+                try:
+                    p.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.wait()
+                err = p.stderr.read()
+                raise AssertionError(f"ligne d'état absente : {line!r} ; code de sortie {p.returncode} ; stderr :\n{err}")
             base = f"http://127.0.0.1:{json.loads(line[len(READY):])['port']}"
             assert call(f"{base}/health")[0] == 200
             assert call(f"{base}/api/v1/system/version")[0] in (401, 403), "l'API doit exiger le jeton"

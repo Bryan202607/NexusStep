@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.11.5 — 2026-12-11
+- Diagnostic Windows (base fermée avant nettoyage) ; test de fumée du backend plus bavard ; paquets FastAPI/Starlette collectés dans le sidecar
+
 ## 0.11.4 — 2026-12-11
 - Correctifs CI : types TypeScript (vue 3D, store), tests dépendant de Windows (délai réseau, cadence de capture)
 
