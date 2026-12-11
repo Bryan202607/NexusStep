@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.11.4 — 2026-12-11
+- Correctifs CI : types TypeScript (vue 3D, store), tests dépendant de Windows (délai réseau, cadence de capture)
+
 ## 0.11.3 — 2026-12-11
 - CI : retour à actions/checkout (dépôt SHA-1)
 

@@ -205,7 +205,7 @@ export function Viewport3D({ cameras, boxRef }: { cameras: CameraPose[]; boxRef:
           rotation={[Math.PI / 2, 0, 0]} fadeDistance={14} infiniteGrid />
         <axesHelper args={[1]} />
         {showSkeleton && <Skeleton style={style} boxRef={boxRef} trails={trails} frozen={!live} />}
-        {showCams && cameras.map((c) => <CameraRig key={c.id} cam={c} frustum={mode !== "skeleton"} />)}
+        {showCams && cameras.map((c) => <CameraRig key={c.id} cam={c} frustum />)}
         <OrbitControls key={ortho ? "oc" : "pc"} makeDefault target={TARGET} enableDamping mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN }} maxPolarAngle={Math.PI} />
         <NavBridge api={nav} ortho={ortho} />
         <GizmoHelper alignment="bottom-right" margin={[72, 72]}><GizmoViewport axisColors={["#F05D68", "#28C88B", "#3988FF"]} labelColor="#10141B" /></GizmoHelper>

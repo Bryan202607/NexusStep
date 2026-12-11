@@ -167,7 +167,7 @@ def test_unknown_operation_and_unreachable_machine(group):
     ctx = pki.client_context(certs / "orchestrator")
     with pytest.raises(RemoteError, match="inconnue"):
         Client(LOCAL, servers["db"].port, ctx).call("drop_database")
-    with pytest.raises(NetError, match="injoignable"):
+    with pytest.raises(NetError, match="injoignable|délai dépassé"):  # Windows ne refuse pas un port fermé : il laisse expirer le délai
         Client(LOCAL, 1, ctx, "M9", connect_timeout=0.3).call("x")
 
 

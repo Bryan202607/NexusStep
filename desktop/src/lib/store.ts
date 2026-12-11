@@ -10,7 +10,7 @@ export interface AppState {
   connected: boolean;
   decision: { state: AccessState; reason?: string | null; nearest?: string | null };
   measures: MeasureRow[];
-  pose: { points: (number[] | null)[]; confidence: number[]; ns: number } | null;
+  pose: { points: (number | null)[][]; confidence: number[]; ns: number } | null;
   cameras: Record<string, { state: string; fps?: number | null; width?: number | null; height?: number | null; latency?: number | null; detection: boolean; error?: string | null; calibrated: boolean }>;
   sync: { ok: boolean; skew: number | null; reason?: string | null } | null;
   notices: Notice[];
