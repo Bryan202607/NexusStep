@@ -50,13 +50,14 @@ jobs:
       - name: Backend empaqueté (sidecar)
         shell: pwsh
         run: |
+          $root = (Get-Location).Path  # chemins absolus : PyInstaller résout les chemins relatifs depuis le dossier du .spec (build/pyi)
           pyinstaller --noconfirm --onefile --console --name nexusstep-backend-x86_64-pc-windows-msvc `
             --distpath desktop/src-tauri/binaries --workpath build/pyi --specpath build/pyi `
             --paths . --exclude-module PySide6 --exclude-module tkinter `
             --collect-submodules uvicorn --collect-submodules nexusstep --collect-submodules websockets `
             --collect-submodules pydantic_settings --collect-submodules fastapi --collect-submodules starlette `
             --collect-submodules anyio --collect-submodules pydantic --collect-submodules h11 --collect-data nexusstep `
-            --add-data "config.example.yaml;." --add-data "CHANGELOG.md;." `
+            --add-data "$root\config.example.yaml;." --add-data "$root\CHANGELOG.md;." `
             installer/backend_entry.py
       - name: Test de fumée du backend empaqueté
         env: { PYTHONIOENCODING: utf-8 }
