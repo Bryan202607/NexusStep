@@ -25,3 +25,15 @@ def test_backend_process_starts_and_stops_cleanly(tmp_path):
     finally:
         if p.poll() is None:
             p.kill()
+
+
+def test_cors_preflight_for_tauri_origin():
+    from fastapi.testclient import TestClient
+
+    from nexusstep.api.main import create_app
+    from nexusstep.api.settings import ApiSettings
+    c = TestClient(create_app(ApiSettings(token="t" * 40)))
+    h = {"Origin": "http://tauri.localhost", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-session"}
+    r = c.options("/api/v1/auth/login", headers=h)
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "http://tauri.localhost"
+    assert "access-control-allow-origin" not in c.options("/api/v1/auth/login", headers={**h, "Origin": "http://evil.example"}).headers

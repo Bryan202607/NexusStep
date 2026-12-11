@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, WebSocket, WebSocketDisconnect
 
 from .. import __version__
@@ -15,6 +16,9 @@ from .service import AppService
 from .video import VideoBus
 from .schemas import SCHEMA_VERSION
 from .settings import ApiSettings
+
+
+ALLOWED_ORIGINS = ["http://tauri.localhost", "https://tauri.localhost", "tauri://localhost", "http://localhost:1420"]
 
 
 def create_app(settings: ApiSettings | None = None, service: AppService | None = None,
@@ -31,6 +35,11 @@ def create_app(settings: ApiSettings | None = None, service: AppService | None =
             service.shutdown()  # boucles de passages, puis fermeture de SQLite
 
     app = FastAPI(title="NexusStep API", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
+
+    # La fenêtre Tauri a sa propre origine (Windows : http://tauri.localhost) : sans cette liste le navigateur embarqué bloque les appels
+    # (« Failed to fetch »). Liste fermée, jamais « * » ; le jeton reste exigé sur chaque appel.
+    app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+                       allow_headers=["Authorization", "Content-Type", "X-Session"], max_age=600)
 
     def require_token(authorization: str | None = Header(default=None)) -> None:
         if not check_token(cfg.token, authorization):

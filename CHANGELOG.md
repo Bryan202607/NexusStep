@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.11.9 — 2026-12-11
+- Backend : CORS pour la fenêtre Tauri (corrige « Failed to fetch » à la connexion)
+
 ## 0.11.8 — 2026-12-11
 - CI : chemins absolus pour les données du sidecar
 
