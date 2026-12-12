@@ -3,9 +3,12 @@ import { Check, X, AlertTriangle, Clock, Loader2, VideoOff, Ruler, Pause } from 
 import { describeAccess, type AccessState, type Tone } from "./state.ts";
 
 const ICONS = { check: Check, x: X, alert: AlertTriangle, clock: Clock, loader: Loader2, "camera-off": VideoOff, ruler: Ruler, pause: Pause };
-const TONE: Record<Tone, string> = {
-  ok: "border-ok text-ok bg-ok/10", bad: "border-bad text-bad bg-bad/10", warn: "border-warn text-warn bg-warn/10",
-  neutral: "border-line text-fg bg-s2", info: "border-accent text-accent bg-accent/10",
+const TONE: Record<Tone, { card: string; badge: string; label: string }> = {
+  ok: { card: "ns-glow-ok bg-ok/10", badge: "bg-ok text-bg", label: "text-ok" },
+  bad: { card: "ns-glow-bad bg-bad/10", badge: "bg-bad text-white", label: "text-bad" },
+  warn: { card: "border-warn/50 bg-warn/10", badge: "bg-warn text-bg", label: "text-warn" },
+  neutral: { card: "bg-s1", badge: "bg-s2 text-mute", label: "text-fg" },
+  info: { card: "border-accent2/50 bg-accent2/10", badge: "bg-accent2 text-bg", label: "text-accent2" },
 };
 
 /** Le statut n'est jamais porté par la couleur seule : icône + libellé. role="status" : annoncé aux lecteurs d'écran. */
@@ -13,19 +16,22 @@ export function DecisionBanner({ state, reason, nearest }: { state: AccessState;
   const { t } = useTranslation();
   const v = describeAccess(state);
   const Icon = ICONS[v.icon];
+  const tone = TONE[v.tone];
   return (
-    <div role="status" aria-live="polite" className={`rounded-ctl border px-4 py-3 ${TONE[v.tone]}`}>
-      <div className="flex items-center gap-3 text-lg font-bold">
-        <Icon className={v.icon === "loader" ? "animate-spin" : ""} size={22} aria-hidden />
-        <span>{t(v.labelKey)}</span>
+    <div role="status" aria-live="polite" className={`ns-card flex items-center gap-4 p-5 transition-shadow ${tone.card}`}>
+      <span aria-hidden className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${tone.badge}`}>
+        <Icon className={v.icon === "loader" ? "animate-spin" : ""} size={28} />
+      </span>
+      <div className="min-w-0">
+        <p className={`text-2xl font-extrabold leading-tight ${tone.label}`}>{t(v.labelKey)}</p>
+        {(reason || nearest) && (
+          <p className="mt-1 text-sm text-mute">
+            {nearest && <span>{t("access.nearest")} : <b className="text-fg">{nearest}</b></span>}
+            {nearest && reason && " · "}
+            {reason}
+          </p>
+        )}
       </div>
-      {(reason || nearest) && (
-        <div className="mt-1 text-sm text-mute">
-          {nearest && <span>{t("access.nearest")} : <b className="text-fg">{nearest}</b></span>}
-          {nearest && reason && " · "}
-          {reason}
-        </div>
-      )}
     </div>
   );
 }

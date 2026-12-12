@@ -24,9 +24,10 @@ def main() -> int:
     from .main import create_app
 
     data = Path(os.environ.get("NEXUSSTEP_DATA", user_data_dir()))
-    cfg = load_config(prepare_user_dir(data))  # prepare_user_dir renvoie le chemin de config.yaml (copié de l'exemple au premier lancement)
+    config_path = prepare_user_dir(data)
+    cfg = load_config(config_path)  # prepare_user_dir renvoie le chemin de config.yaml (copié de l'exemple au premier lancement)
     report = post_update(data, __version__, verify=lambda: _verify(cfg))
-    service = AppService(cfg, Hub())
+    service = AppService(cfg, Hub(), config_path=config_path)
     app = create_app(settings, service)
     app.state.update_report = report
     sock = bind_local_socket()

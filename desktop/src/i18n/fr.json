@@ -107,14 +107,20 @@
     "enrol": "Enrôlement",
     "history": "Historique",
     "unavailable": "Cette page n'est pas encore disponible dans cette version.",
-    "logout": "Quitter",
+    "logout": "Se déconnecter",
     "cameras": "Caméras et calibration",
     "settings": "Paramètres",
     "admin": "Administration",
     "security": "Sécurité et confidentialité",
     "help": "Aide",
     "about": "À propos",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "overview": "Accueil",
+    "group": {
+      "main": "Principal",
+      "manage": "Gestion",
+      "system": "Système"
+    }
   },
   "profiles": {
     "title": "Profils biométriques",
@@ -209,7 +215,25 @@
     "intact": "Intègre",
     "audit": "Journal d'audit",
     "done": "Opération effectuée.",
-    "weak": "Mot de passe trop court (8 caractères minimum)."
+    "weak": "Mot de passe trop court (8 caractères minimum).",
+    "arch": {
+      "title": "Architecture des machines",
+      "hint": "Adresse IP et port de chaque machine du groupe. Les modifications s'appliquent au prochain démarrage de session.",
+      "save": "Enregistrer l'architecture",
+      "refresh": "Actualiser l'état",
+      "host": "Adresse IP",
+      "port": "Port",
+      "note": "Disponible en mode Groupé uniquement.",
+      "role": {
+        "db": "Machine 1 · Base de données",
+        "fusion": "Machine 2 · Fusion 3D",
+        "skeleton": "Machine 3 · Squelette",
+        "orchestrator": "Machine 4 · Orchestration"
+      },
+      "up": "En ligne",
+      "down": "Hors ligne",
+      "saved": "Architecture enregistrée."
+    }
   },
   "settings": {
     "language": "Langue",
@@ -332,5 +356,89 @@
         ]
       }
     }
+  },
+  "header": {
+    "online": "Moteur connecté",
+    "offline": "Moteur hors ligne"
+  },
+  "mode": {
+    "individual": "Individuel",
+    "group": "Groupé"
+  },
+  "overview": {
+    "greeting": {
+      "morning": "Bonjour",
+      "afternoon": "Bon après-midi",
+      "evening": "Bonsoir",
+      "night": "Bonne nuit"
+    },
+    "subtitle": "Voici l'état de votre site : qui est passé, ce qui a été refusé et si tout fonctionne.",
+    "start": "Démarrer la surveillance",
+    "simulate": "Mode test",
+    "ringTitle": "Accès autorisés aujourd'hui",
+    "ringCaption": "{{granted}} sur {{total}} passages",
+    "ringEmpty": "Aucun passage",
+    "vsYesterday": "{{n}} vs hier",
+    "same": "Comme hier",
+    "activity": "Activité de la journée",
+    "activityEmpty": "Aucun passage pour le moment : le graphique se remplira au fil de la journée.",
+    "live": "En direct",
+    "recent": "Derniers passages",
+    "recentEmpty": "Aucun passage enregistré. Lancez la surveillance pour voir apparaître les premières personnes.",
+    "unknown": "Personne inconnue",
+    "profiles": "Profils",
+    "profilesEmpty": "Aucun profil enrôlé pour l'instant.",
+    "enrolCta": "Enrôler une personne",
+    "seeAll": "Tout voir",
+    "system": "État du système",
+    "camerasOk": "Caméras calibrées",
+    "balance": "Balance de référence",
+    "balanceOk": "Prête",
+    "balanceMissing": "À régler",
+    "thisMachine": "Cette machine",
+    "machines": "Machines du groupe",
+    "remoteCalib": "Gérée par la machine 2",
+    "offline": "Hors ligne",
+    "restricted": "L'historique est réservé aux administrateurs.",
+    "tile": {
+      "passes": "Passages",
+      "granted": "Autorisés",
+      "denied": "Refusés",
+      "profiles": "Profils actifs"
+    },
+    "machine": {
+      "db": "Machine 1 · Base de données",
+      "fusion": "Machine 2 · Fusion 3D",
+      "skeleton": "Machine 3 · Squelette",
+      "orchestrator": "Machine 4 · Orchestration"
+    },
+    "assistant": {
+      "title": "Une question ?",
+      "text": "L'assistant intégré vous guide pas à pas.",
+      "cta": "Ouvrir l'assistant"
+    }
+  },
+  "setup": {
+    "title": "Mode de fonctionnement",
+    "individual": "Individuel",
+    "individualHint": "Une seule machine, tout en local.",
+    "group": "Groupé",
+    "groupHint": "Plusieurs machines reliées en réseau sécurisé.",
+    "host": "Adresse de la machine 1",
+    "port": "Port",
+    "certs": "Dossier des certificats",
+    "test": "Tester la connexion",
+    "apply": "Enregistrer le mode",
+    "applied": "Mode enregistré.",
+    "needApply": "Enregistrez le mode avant de vous connecter.",
+    "reachable": "Machine 1 joignable ({{ms}} ms)",
+    "unreachable": "Machine 1 injoignable : {{msg}}",
+    "locked": "Déconnectez-vous pour changer de mode.",
+    "tagline1": "Chaque pas",
+    "tagline2": "est une identité.",
+    "sub": "Le contrôle d'accès par la démarche : sans badge, sans contact, sans mot de passe à retenir.",
+    "point1": "Biométrie réelle en session officielle",
+    "point2": "Données chiffrées, aucun secret côté interface",
+    "point3": "Un poste seul ou jusqu'à quatre machines en réseau"
   }
 }

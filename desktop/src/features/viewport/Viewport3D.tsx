@@ -96,7 +96,7 @@ function CameraRig({ cam, frustum }: { cam: CameraPose; frustum: boolean }) {
     lines.push([...corners, corners[0]].map((p) => p.toArray() as Vec3));
     return lines;
   }, [cam]);
-  const color = cam.calibrated ? "#3988FF" : "#F0AA48";
+  const color = cam.calibrated ? "#a78bfa" : "#ff8a4c";
   return (
     <group>
       <mesh position={cam.center}><boxGeometry args={[0.14, 0.1, 0.1]} /><meshStandardMaterial color={color} /></mesh>
@@ -191,7 +191,7 @@ export function Viewport3D({ cameras, boxRef }: { cameras: CameraPose[]; boxRef:
   const showSkeleton = mode !== "cameras" && mode !== "calibration";
   const showCams = mode !== "skeleton";
   return (
-    <div ref={box} tabIndex={0} onKeyDown={onKey} onMouseEnter={() => box.current?.focus({ preventScroll: true })} aria-label={t("viewport.shortcuts")} className="relative h-full w-full overflow-hidden bg-[#0c1016] outline-none">
+    <div ref={box} tabIndex={0} onKeyDown={onKey} onMouseEnter={() => box.current?.focus({ preventScroll: true })} aria-label={t("viewport.shortcuts")} className="relative h-full w-full overflow-hidden bg-[#0b0b10] outline-none">
       {!visible ? (
         <div className="flex h-full items-center justify-center"><button className="flex items-center gap-2 rounded-ctl border border-line px-4 py-2" onClick={() => setVisible(true)}><Eye size={16} aria-hidden />{t("viewport.show")}</button></div>
       ) : (
@@ -199,41 +199,41 @@ export function Viewport3D({ cameras, boxRef }: { cameras: CameraPose[]; boxRef:
         {ortho
           ? <OrthographicCamera key="o" makeDefault near={0.05} far={100} zoom={140} up={[0, 0, 1]} position={[3, -3, 2.6]} />
           : <PerspectiveCamera key="p" makeDefault fov={45} near={0.05} far={100} up={[0, 0, 1]} position={[3, -3, 2.6]} />}
-        <color attach="background" args={["#0c1016"]} />
+        <color attach="background" args={["#0b0b10"]} />
         <ambientLight intensity={0.7} /><directionalLight position={[3, -2, 5]} intensity={1.1} />
-        <Grid args={[12, 12]} cellSize={1} cellThickness={0.6} sectionSize={5} sectionThickness={1} cellColor="#2f3b4b" sectionColor="#3988FF"
+        <Grid args={[12, 12]} cellSize={1} cellThickness={0.6} sectionSize={5} sectionThickness={1} cellColor="#262632" sectionColor="#6d5bd0"
           rotation={[Math.PI / 2, 0, 0]} fadeDistance={14} infiniteGrid />
         <axesHelper args={[1]} />
         {showSkeleton && <Skeleton style={style} boxRef={boxRef} trails={trails} frozen={!live} />}
         {showCams && cameras.map((c) => <CameraRig key={c.id} cam={c} frustum />)}
         <OrbitControls key={ortho ? "oc" : "pc"} makeDefault target={TARGET} enableDamping mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN }} maxPolarAngle={Math.PI} />
         <NavBridge api={nav} ortho={ortho} />
-        <GizmoHelper alignment="bottom-right" margin={[72, 72]}><GizmoViewport axisColors={["#F05D68", "#28C88B", "#3988FF"]} labelColor="#10141B" /></GizmoHelper>
+        <GizmoHelper alignment="bottom-right" margin={[72, 72]}><GizmoViewport axisColors={["#ff5a78", "#3ddc97", "#a78bfa"]} labelColor="#0d0d11" /></GizmoHelper>
       </Canvas>
       )}
 
       {/* Barre du haut : vues, modes, styles. Alignée à droite avec 400 px réservés à gauche : le coin haut-gauche appartient à la fenêtre vidéo. */}
       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-end pe-3 ps-[400px]">
-        <div role="toolbar" aria-label="viewport" className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-panel border border-line bg-s1/90 p-1 text-xs">
-          <button aria-label={live ? t("viewport.freeze") : t("viewport.resume")} title={live ? t("viewport.freeze") : t("viewport.resume")} aria-pressed={!live} onClick={() => setLive((l) => !l)} className={`flex items-center gap-1 rounded px-2 py-1 ${live ? "text-ok" : "bg-warn text-bg"}`}>{live ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}{live ? t("viewport.live") : t("viewport.frozen")}</button>
-          <button aria-label={t("viewport.hide")} title={t("viewport.hide")} onClick={() => setVisible(false)} className="rounded px-2 py-1 text-mute hover:text-fg"><EyeOff size={14} aria-hidden /></button>
+        <div role="toolbar" aria-label="viewport" className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-s1/85 p-1 text-xs backdrop-blur">
+          <button aria-label={live ? t("viewport.freeze") : t("viewport.resume")} title={live ? t("viewport.freeze") : t("viewport.resume")} aria-pressed={!live} onClick={() => setLive((l) => !l)} className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 ${live ? "text-ok" : "bg-warn text-bg"}`}>{live ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}{live ? t("viewport.live") : t("viewport.frozen")}</button>
+          <button aria-label={t("viewport.hide")} title={t("viewport.hide")} onClick={() => setVisible(false)} className="rounded-xl px-2.5 py-1.5 text-mute hover:text-fg"><EyeOff size={14} aria-hidden /></button>
           <span className="mx-1 h-4 w-px bg-line" />
-          {AXIS_VIEWS.map((v) => <button key={v} aria-pressed={view === v} onClick={() => go(v)} className={`rounded px-2 py-1 ${view === v ? "bg-accent text-bg" : "text-mute hover:text-fg"}`}>{t(`viewport.views.${v}`)}</button>)}
-          <button aria-pressed={ortho} title={t("viewport.ortho")} onClick={() => setOrtho((o) => !o)} className={`flex items-center gap-1 rounded px-2 py-1 ${ortho ? "bg-accent text-bg" : "text-mute hover:text-fg"}`}><Box size={14} aria-hidden />{ortho ? t("viewport.views.orthographic") : t("viewport.views.perspective")}</button>
-          <button aria-label={t("viewport.fromCamera")} title={t("viewport.fromCamera")} onClick={nextCamera} className="rounded px-2 py-1 text-mute hover:text-fg"><CamIcon size={14} aria-hidden /></button>
-          <button aria-label={t("viewport.reset")} title={t("viewport.reset")} onClick={() => go("perspective")} className="rounded px-2 py-1 text-mute hover:text-fg"><RotateCcw size={14} aria-hidden /></button>
+          {AXIS_VIEWS.map((v) => <button key={v} aria-pressed={view === v} onClick={() => go(v)} className={`rounded-xl px-2.5 py-1.5 ${view === v ? "bg-accent text-bg" : "text-mute hover:text-fg"}`}>{t(`viewport.views.${v}`)}</button>)}
+          <button aria-pressed={ortho} title={t("viewport.ortho")} onClick={() => setOrtho((o) => !o)} className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 ${ortho ? "bg-accent text-bg" : "text-mute hover:text-fg"}`}><Box size={14} aria-hidden />{ortho ? t("viewport.views.orthographic") : t("viewport.views.perspective")}</button>
+          <button aria-label={t("viewport.fromCamera")} title={t("viewport.fromCamera")} onClick={nextCamera} className="rounded-xl px-2.5 py-1.5 text-mute hover:text-fg"><CamIcon size={14} aria-hidden /></button>
+          <button aria-label={t("viewport.reset")} title={t("viewport.reset")} onClick={() => go("perspective")} className="rounded-xl px-2.5 py-1.5 text-mute hover:text-fg"><RotateCcw size={14} aria-hidden /></button>
           <span className="mx-1 h-4 w-px bg-line" />
-          <select aria-label="mode" value={mode} onChange={(e) => setMode(e.target.value as DisplayMode)} className="rounded bg-s2 px-1 py-1">
+          <select aria-label="mode" value={mode} onChange={(e) => setMode(e.target.value as DisplayMode)} className="rounded-xl bg-s2 px-2 py-1.5">
             {(["skeleton", "cameras", "both", "spatial", "calibration"] as DisplayMode[]).map((m) => <option key={m} value={m}>{t(`viewport.modes.${m}`)}</option>)}
           </select>
-          <select aria-label="style" value={style} onChange={(e) => setStyle(e.target.value as StyleId)} className="rounded bg-s2 px-1 py-1">
+          <select aria-label="style" value={style} onChange={(e) => setStyle(e.target.value as StyleId)} className="rounded-xl bg-s2 px-2 py-1.5">
             {(Object.keys(STYLES) as StyleId[]).map((s) => <option key={s} value={s}>{t(`viewport.styles.${s}`)}</option>)}
           </select>
           <label className="flex items-center gap-1 px-1 text-mute"><input type="checkbox" checked={trails} onChange={(e) => setTrails(e.target.checked)} />{t("viewport.trails")}</label>
         </div>
       </div>
       {/* Légende gauche/droite : coin bas-gauche, hors de la zone centrale de la brindille. */}
-      <div className="pointer-events-none absolute bottom-3 start-3 flex gap-3 rounded-ctl bg-s1/80 px-2 py-1 text-[11px]">
+      <div className="pointer-events-none absolute bottom-3 start-3 flex gap-3 rounded-xl bg-s1/80 px-3 py-1.5 text-[11px] backdrop-blur">
         <span><i className="me-1 inline-block h-2 w-2 rounded-full" style={{ background: STYLES[style].colors.left }} />{t("viewport.left")}</span>
         <span><i className="me-1 inline-block h-2 w-2 rounded-full" style={{ background: STYLES[style].colors.right }} />{t("viewport.right")}</span>
       </div>

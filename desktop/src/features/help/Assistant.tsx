@@ -34,17 +34,17 @@ export function Assistant() {
   const copy = async () => { try { await navigator.clipboard.writeText(report(version, obs, findings)); setCopied(true); } catch { setCopied(false); } };
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <button className="flex items-center gap-2 rounded-ctl border border-line px-3 py-1.5" onClick={() => { void refresh(); }} disabled={busy}><RefreshCw size={14} aria-hidden />{t("assistant.recheck")}</button>
-        <button className="flex items-center gap-2 rounded-ctl border border-line px-3 py-1.5" onClick={() => { void copy(); }}><Copy size={14} aria-hidden />{copied ? t("assistant.copied") : t("assistant.copy")}</button>
+        <button className="ns-btn ns-btn-ghost py-2" onClick={() => { void refresh(); }} disabled={busy}><RefreshCw size={14} aria-hidden />{t("assistant.recheck")}</button>
+        <button className="ns-btn ns-btn-ghost py-2" onClick={() => { void copy(); }}><Copy size={14} aria-hidden />{copied ? t("assistant.copied") : t("assistant.copy")}</button>
       </div>
       {findings.length === 0 ? (
-        <p className="flex items-center gap-2 text-ok"><CheckCircle2 size={18} aria-hidden />{t("assistant.allGood")}</p>
+        <p className="ns-card flex items-center gap-3 p-5 text-ok"><CheckCircle2 size={18} aria-hidden />{t("assistant.allGood")}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {findings.map((f) => (
-            <li key={f.fix} className="rounded-panel border border-line p-3">
+            <li key={f.fix} className="ns-card p-5">
               <p className={`flex items-center gap-2 font-semibold ${f.severity === "error" ? "text-bad" : "text-warn"}`}>
                 {f.severity === "error" ? <XCircle size={16} aria-hidden /> : <AlertTriangle size={16} aria-hidden />}{t(`assistant.fix.${f.fix}.title`)}
               </p>

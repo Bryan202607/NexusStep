@@ -16,14 +16,14 @@ export interface SkeletonStyle {
   jointRadius: number; boneRadius: number; showJoints: boolean; wire: boolean; confidenceColors: boolean;
   colors: Record<Side, string>;
 }
-const SIDE = { left: "#36D5E8", right: "#3988FF", center: "#C9D3E0" };
+const SIDE = { left: "#ff5a78", right: "#a78bfa", center: "#f5f4f7" };
 export const STYLES: Record<StyleId, SkeletonStyle> = {
   classic: { jointRadius: 0.028, boneRadius: 0.014, showJoints: true, wire: false, confidenceColors: false, colors: SIDE },
   technical: { jointRadius: 0.018, boneRadius: 0.006, showJoints: true, wire: true, confidenceColors: false, colors: SIDE },
   minimal: { jointRadius: 0.0, boneRadius: 0.012, showJoints: false, wire: false, confidenceColors: false,
-    colors: { left: "#9FB3C8", right: "#9FB3C8", center: "#9FB3C8" } },
+    colors: { left: "#c9c6d6", right: "#c9c6d6", center: "#c9c6d6" } },
   diagnostic: { jointRadius: 0.03, boneRadius: 0.012, showJoints: true, wire: false, confidenceColors: true, colors: SIDE },
 };
 
 /** Couleur de diagnostic selon la confiance (vert → orange → rouge). */
-export const confidenceColor = (c: number): string => (c >= 0.7 ? "#28C88B" : c >= 0.45 ? "#F0AA48" : "#F05D68");
+export const confidenceColor = (c: number): string => (c >= 0.7 ? "#3ddc97" : c >= 0.45 ? "#ffc24d" : "#ff5a5f");

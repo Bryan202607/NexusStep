@@ -17,12 +17,15 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export async function login(username: string, password: string) {
-  const r = await api<{ token: string; role: string; must_change: boolean; official: boolean; admin: boolean }>("/auth/login", { method: "POST", body: JSON.stringify({ username, password }) });
+  const r = await api<{ token: string; role: string; must_change: boolean; official: boolean; admin: boolean; mode: string }>("/auth/login", { method: "POST", body: JSON.stringify({ username, password }) });
   session = r.token;
   return r;
 }
+export async function logout(): Promise<void> {
+  try { await api<{ ok: boolean }>("/auth/logout", { method: "POST" }); } finally { session = ""; }
+}
 export const changePassword = (oldPw: string, next: string) => api<{ ok: boolean }>("/auth/password", { method: "POST", body: JSON.stringify({ old: oldPw, new: next }) });
-export const getCalibration = () => api<{ cameras: import("../features/viewport/cameraPose.ts").CalibrationCam[]; balance: boolean }>("/calibration");
+export const getCalibration = () => api<{ cameras: import("../features/viewport/cameraPose.ts").CalibrationCam[]; balance: boolean; remote?: boolean }>("/calibration");
 export const prepareUpdate = (toVersion: string) => api<{ backup: string }>("/system/prepare-update", { method: "POST", body: JSON.stringify({ to_version: toVersion }) });
 export const startRun = (simulate: boolean) => api<{ kind: string }>("/sessions", { method: "POST", body: JSON.stringify({ simulate }) });
 export const stopRun = () => api<{ ok: boolean }>("/sessions/stop", { method: "POST" });
@@ -51,6 +54,20 @@ export const getIntegrity = () => api<{ ok: boolean; problems: string[] }>("/adm
 export const getRules = () => api<{ k: number }>("/settings/rules");
 export const setRules = (k: number) => api<{ ok: boolean }>("/settings/rules", { method: "PUT", body: JSON.stringify({ k }) });
 export const getVersion = () => api<{ app: string; schema_protocol: number; db_schema: number }>("/system/version");
+
+/** Mode de fonctionnement (Individuel / Groupé) : réglé avant la connexion, refusé tant qu'une session est ouverte. */
+export interface GroupInfo { certs: string; db_host: string; db_port: number; certs_missing?: string[] }
+export interface SetupState { mode: "individual" | "group"; editable: boolean; locked: boolean; group: GroupInfo | null }
+export const getSetup = () => api<SetupState>("/setup");
+export const putSetup = (mode: "individual" | "group", group: { certs: string; db_host: string; db_port: number } | null) =>
+  api<SetupState>("/setup", { method: "PUT", body: JSON.stringify({ mode, group }) });
+export const testGroup = (g: { certs: string; db_host: string; db_port: number }) =>
+  api<{ up: boolean; ms: number | null; error: string | null }>("/setup/test", { method: "POST", body: JSON.stringify(g) });
+export type Machines = Record<string, { host: string; port: number }>;
+export const getCluster = () => api<{ machines: Machines | null }>("/admin/cluster");
+export const setCluster = (machines: Machines) => api<{ ok: boolean }>("/admin/cluster", { method: "PUT", body: JSON.stringify({ machines }) });
+export interface MachineState { role: string; host: string; port: number; up: boolean; ms: number | null; error: string | null }
+export const getNetwork = () => api<{ mode: string; machines: MachineState[]; declared: boolean }>("/network");
 
 /** Reconnexion exponentielle (1 s -> 8 s). Un message invalide est ignoré, jamais interprété. */
 export function connectEvents(): () => void {

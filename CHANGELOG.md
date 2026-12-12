@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.12.0 — 2026-12-12
+- Refonte visuelle : palette chaude, accueil à widgets, menu et en-tête, choix Individuel/Groupé à la connexion, architecture des machines, écrans restylés
+
 ## 0.11.10 — 2026-12-12
 - Test CORS sans httpx (appel ASGI direct)
 

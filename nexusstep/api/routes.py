@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 
+from ..net.wire import NetError
 from ..security.crypto import AuthError, SecurityError, TamperError
 from ..security.rbac import PermissionDenied
 from .enrol import EnrolError
@@ -54,6 +55,26 @@ class ConsentBody(BaseModel):
     notice_version: str
 
 
+class GroupBody(BaseModel):
+    certs: str
+    db_host: str
+    db_port: int
+
+
+class SetupBody(BaseModel):
+    mode: str
+    group: GroupBody | None = None
+
+
+class MachineBody(BaseModel):
+    host: str
+    port: int
+
+
+class ClusterBody(BaseModel):
+    machines: dict[str, MachineBody]
+
+
 class IdentityBody(BaseModel):
     user_id: str
 
@@ -70,6 +91,8 @@ def build_router(service: AppService, require_token) -> APIRouter:
             raise HTTPException(401, str(e))
         except (PermissionDenied, PermissionError) as e:
             raise HTTPException(403, str(e))
+        except NetError as e:
+            raise HTTPException(502, str(e))
         except TamperError as e:
             raise HTTPException(423, str(e))
         except EnrolError as e:
@@ -160,6 +183,31 @@ def build_router(service: AppService, require_token) -> APIRouter:
     def rules_set(b: RulesBody, t: str = Depends(sess)) -> dict:
         guard(service.set_rules, t, b.k)
         return {"ok": True}
+
+    @r.get("/setup")
+    def setup_get() -> dict:
+        return service.setup_state()
+
+    @r.put("/setup")
+    def setup_put(b: SetupBody) -> dict:
+        return guard(service.set_setup, b.mode, b.group.model_dump() if b.group else None)
+
+    @r.post("/setup/test")
+    def setup_test(b: GroupBody) -> dict:
+        return guard(service.test_group, b.certs, b.db_host, b.db_port)
+
+    @r.get("/admin/cluster")
+    def cluster_get(t: str = Depends(sess)) -> dict:
+        return {"machines": guard(service.get_cluster, t)}
+
+    @r.put("/admin/cluster")
+    def cluster_put(b: ClusterBody, t: str = Depends(sess)) -> dict:
+        guard(service.set_cluster, t, {k: v.model_dump() for k, v in b.machines.items()})
+        return {"ok": True}
+
+    @r.get("/network")
+    def network(t: str = Depends(sess)) -> dict:
+        return guard(service.network, t)
 
     @r.get("/history")
     def history(limit: int = 200, t: str = Depends(sess)) -> list:

@@ -114,7 +114,13 @@
     "security": "Security and privacy",
     "help": "Help",
     "about": "About",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "overview": "Home",
+    "group": {
+      "main": "Main",
+      "manage": "Management",
+      "system": "System"
+    }
   },
   "profiles": {
     "title": "Biometric profiles",
@@ -209,7 +215,25 @@
     "intact": "Intact",
     "audit": "Audit log",
     "done": "Done.",
-    "weak": "Password too short (8 characters minimum)."
+    "weak": "Password too short (8 characters minimum).",
+    "arch": {
+      "title": "Machine architecture",
+      "hint": "IP address and port of each machine in the group. Changes apply at the next session start.",
+      "save": "Save architecture",
+      "refresh": "Refresh status",
+      "host": "IP address",
+      "port": "Port",
+      "note": "Available in Group mode only.",
+      "role": {
+        "db": "Machine 1 · Database",
+        "fusion": "Machine 2 · 3D fusion",
+        "skeleton": "Machine 3 · Skeleton",
+        "orchestrator": "Machine 4 · Orchestration"
+      },
+      "up": "Online",
+      "down": "Offline",
+      "saved": "Architecture saved."
+    }
   },
   "settings": {
     "language": "Language",
@@ -332,5 +356,89 @@
         ]
       }
     }
+  },
+  "header": {
+    "online": "Engine connected",
+    "offline": "Engine offline"
+  },
+  "mode": {
+    "individual": "Individual",
+    "group": "Group"
+  },
+  "overview": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night"
+    },
+    "subtitle": "Here is your site at a glance: who came through, what was refused and whether everything is running.",
+    "start": "Start monitoring",
+    "simulate": "Test mode",
+    "ringTitle": "Access granted today",
+    "ringCaption": "{{granted}} of {{total}} passes",
+    "ringEmpty": "No passes",
+    "vsYesterday": "{{n}} vs yesterday",
+    "same": "Same as yesterday",
+    "activity": "Today's activity",
+    "activityEmpty": "No passes yet: the chart fills in as the day goes on.",
+    "live": "Live",
+    "recent": "Latest passes",
+    "recentEmpty": "No pass recorded. Start monitoring to see the first people appear.",
+    "unknown": "Unknown person",
+    "profiles": "Profiles",
+    "profilesEmpty": "No profile enrolled yet.",
+    "enrolCta": "Enrol a person",
+    "seeAll": "See all",
+    "system": "System status",
+    "camerasOk": "Cameras calibrated",
+    "balance": "Reference scale",
+    "balanceOk": "Ready",
+    "balanceMissing": "To set up",
+    "thisMachine": "This machine",
+    "machines": "Group machines",
+    "remoteCalib": "Handled by machine 2",
+    "offline": "Offline",
+    "restricted": "History is reserved for administrators.",
+    "tile": {
+      "passes": "Passes",
+      "granted": "Granted",
+      "denied": "Denied",
+      "profiles": "Active profiles"
+    },
+    "machine": {
+      "db": "Machine 1 · Database",
+      "fusion": "Machine 2 · 3D fusion",
+      "skeleton": "Machine 3 · Skeleton",
+      "orchestrator": "Machine 4 · Orchestration"
+    },
+    "assistant": {
+      "title": "Got a question?",
+      "text": "The built-in assistant guides you step by step.",
+      "cta": "Open the assistant"
+    }
+  },
+  "setup": {
+    "title": "Operating mode",
+    "individual": "Individual",
+    "individualHint": "A single machine, everything local.",
+    "group": "Group",
+    "groupHint": "Several machines linked over a secure network.",
+    "host": "Machine 1 address",
+    "port": "Port",
+    "certs": "Certificates folder",
+    "test": "Test connection",
+    "apply": "Save mode",
+    "applied": "Mode saved.",
+    "needApply": "Save the mode before signing in.",
+    "reachable": "Machine 1 reachable ({{ms}} ms)",
+    "unreachable": "Machine 1 unreachable: {{msg}}",
+    "locked": "Sign out to change the mode.",
+    "tagline1": "Every step",
+    "tagline2": "is an identity.",
+    "sub": "Access control by gait: no badge, no contact, no password to remember.",
+    "point1": "Real biometrics in official sessions",
+    "point2": "Encrypted data, no secret in the interface",
+    "point3": "One workstation or up to four networked machines"
   }
 }

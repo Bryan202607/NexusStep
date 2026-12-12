@@ -9,6 +9,7 @@ import secrets
 import threading
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable
 
 import numpy as np
@@ -18,7 +19,8 @@ from ..app import OFFICIAL_ROLES, open_context, open_database
 from ..calibration.store import CalibrationStore
 from ..updater import create_backup
 from ..updater.boot import mark_pending
-from ..config import Config
+from ..config import Config, load_config
+from ..net.cluster import ClusterConfig
 from ..gait import FEATURES, KIND
 from ..orchestrator import AccessResult, Orchestrator
 from ..security.crypto import SecurityError
@@ -26,6 +28,7 @@ from ..security.rbac import Role
 from ..signature import Decision, Rules
 from ..ui.context import AppContext
 from .enrol import EnrolError, EnrolSession
+from . import group as grp
 from .hub import Hub
 from .schemas import (AccessState, DecisionPayload, MeasureRow, NotificationPayload, MeasuresPayload, Pose3DPayload, make_envelope)
 
@@ -102,8 +105,9 @@ def pose_payloads(points: np.ndarray, fps: float, t0_ns: int) -> list[Pose3DPayl
 
 class AppService:
     def __init__(self, cfg: Config, hub: Hub, ttl: float = IDLE_TTL_S, clock: Callable[[], float] = time.monotonic,
-                 pace: bool = True) -> None:
+                 pace: bool = True, config_path: Path | None = None) -> None:
         self.cfg, self.hub, self.ttl, self.clock, self.pace = cfg, hub, ttl, clock, pace
+        self.config_path = config_path
         self._sessions: dict[str, ApiSession] = {}
         self._lock = threading.Lock()
         self._db = None
@@ -218,7 +222,7 @@ class AppService:
             return e.identity(kw.get("user_id", ""))
         if action == "prerequisites":
             cal = self.calibration_state(token)
-            return e.prerequisites(all(c["calibrated"] for c in cal["cameras"]) and bool(cal["cameras"]), cal["balance"])
+            return e.prerequisites(bool(cal.get("remote")) or (all(c["calibrated"] for c in cal["cameras"]) and bool(cal["cameras"])), cal["balance"])
         if action == "instructions":
             return e.instructions()
         if action == "walk":
@@ -260,10 +264,99 @@ class AppService:
     def integrity(self, token: str) -> list[str]:
         return list(self._admin(token).verify_integrity(True))
 
+
+    # ---------- mode de fonctionnement : Individuel / Groupé (réglé avant la connexion) ----------
+    def _prune(self) -> None:
+        now = self.clock()
+        with self._lock:
+            for t in [t for t, x in self._sessions.items() if now - x.last_used > self.ttl]:
+                self._sessions.pop(t)
+
+    def _config_dir(self) -> Path:
+        return self.config_path.parent if self.config_path else self.cfg.database.parent
+
+    def setup_state(self) -> dict:
+        self._prune()
+        g = self.cfg.group
+        return {"mode": self.cfg.mode, "editable": self.config_path is not None, "locked": bool(self._sessions),
+                "group": {"certs": str(g.certs), "db_host": g.db_host, "db_port": g.db_port,
+                          "certs_missing": grp.certs_missing(g.certs)} if g else None}
+
+    def test_group(self, certs: str, host: str, port: int) -> dict:
+        grp.validate_group(certs, host, port)
+        path = grp.resolve_certs(certs, self._config_dir())
+        missing = grp.certs_missing(path)
+        if missing:
+            return {"up": False, "ms": None, "error": "fichiers absents du dossier des certificats : " + ", ".join(missing)}
+        return grp.probe(host.strip(), int(port), path, "M1 base de données")
+
+    def set_setup(self, mode: str, group: dict | None) -> dict:
+        """Écrit le mode dans config.yaml puis recharge. Refusé tant qu'une session est ouverte : on change de mode déconnecté."""
+        if self.config_path is None:
+            raise ValueError("Configuration non modifiable depuis cette instance.")
+        self._prune()
+        if self._sessions:
+            raise PermissionError("Déconnectez-vous avant de changer de mode.")
+        if mode not in ("individual", "group"):
+            raise ValueError("Mode inconnu.")
+        if group:
+            grp.validate_group(group["certs"], group["db_host"], group["db_port"])
+        elif mode == "group" and self.cfg.group is None:
+            raise ValueError("Renseignez la machine 1 (adresse, port) et le dossier des certificats.")
+        if mode == "group":
+            certs = grp.resolve_certs(group["certs"] if group else self.cfg.group.certs, self._config_dir())
+            missing = grp.certs_missing(certs)
+            if missing:
+                raise ValueError("Certificats manquants : " + ", ".join(missing))
+        old = self.config_path.read_text(encoding="utf-8")
+        tmp = self.config_path.with_suffix(".yaml.tmp")
+        tmp.write_text(grp.rewrite_config(old, mode, group), encoding="utf-8")
+        tmp.replace(self.config_path)
+        try:
+            cfg = load_config(self.config_path)
+        except (OSError, KeyError, ValueError) as exc:
+            self.config_path.write_text(old, encoding="utf-8")  # jamais de configuration illisible laissée derrière
+            raise ValueError(f"Configuration refusée : {exc}") from None
+        if self._db is not None:
+            self._db.close()
+            self._db = None
+        self.cfg = cfg
+        return self.setup_state()
+
+    # ---------- architecture des machines et état du réseau (Groupé) ----------
+    def get_cluster(self, token: str) -> dict | None:
+        c = self._admin(token).get_cluster()
+        return c.to_dict() if c else None
+
+    def set_cluster(self, token: str, machines: dict) -> None:
+        self._admin(token).set_cluster(ClusterConfig.from_dict(machines))
+
+    def network(self, token: str) -> dict:
+        s = self.session(token)
+        if self.cfg.mode != "group" or self.cfg.group is None:
+            return {"mode": self.cfg.mode, "machines": [], "declared": False}
+        g = self.cfg.group
+        try:
+            cluster = s.ctx.admin.get_cluster() if s.ctx.admin else None
+        except Exception:  # machine 1 injoignable : elle apparaîtra « hors ligne » ci-dessous
+            cluster = None
+        targets = [("db", g.db_host, g.db_port)]
+        if cluster:
+            targets += [(r, cluster.machines[r].host, cluster.machines[r].port) for r in ("fusion", "skeleton")]
+        machines = [{"role": "orchestrator", "host": "local", "port": 0, "up": True, "ms": 0.0, "error": None}]
+        machines += grp.probe_all(targets, grp.resolve_certs(g.certs, self._config_dir()))
+        return {"mode": "group", "machines": machines, "declared": cluster is not None}
+
     # ---------- calibration (lecture seule) ----------
     def calibration_state(self, token: str) -> dict:
         """État de calibration par caméra, pour la vue 3D : une caméra n'est « calibrée » que si intrinsèques ET pose existent."""
-        self.session(token)
+        s = self.session(token)
+        if self.cfg.mode == "group":  # la calibration vit sur la machine 3 : on ne lit que la balance, via la machine 1
+            try:
+                balance = s.ctx.admin is not None and s.ctx.admin.get_balance() is not None
+            except Exception:
+                balance = False
+            return {"cameras": [], "balance": balance, "remote": True}
         store = CalibrationStore(self.cfg.calibration_dir)
         cams = []
         for c in self.cfg.cameras:

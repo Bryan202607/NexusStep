@@ -19,7 +19,7 @@ function CameraCanvas({ cam, className }: { cam: string; className?: string }) {
     const pose = overlays.get(cam, f.frameId); // overlay uniquement si la pose porte le même frame_id que l'image
     if (pose) {
       const pts = scalePoints(pose.points, { w: f.width, h: f.height }, { w: f.width, h: f.height });
-      g.lineWidth = 2; g.strokeStyle = "#36D5E8";
+      g.lineWidth = 2; g.strokeStyle = "#ff8a4c";
       for (const [a, b] of BONES) if (pts[a][2] > 0.3 && pts[b][2] > 0.3) { g.beginPath(); g.moveTo(pts[a][0], pts[a][1]); g.lineTo(pts[b][0], pts[b][1]); g.stroke(); }
       g.fillStyle = "#fff"; for (const p of pts) if (p[2] > 0.3) g.fillRect(p[0] - 2, p[1] - 2, 4, 4);
     }
@@ -64,14 +64,14 @@ export function FloatingVideo({ bounds, skeletonBox }: { bounds: W.Rect; skeleto
 
   const r = W.displayRect(win, bounds);
   if (!r) return (
-    <button className="absolute left-3 top-3 flex items-center gap-2 rounded-ctl border border-line bg-s1/90 px-3 py-1.5 text-sm" onClick={() => setWin(W.show)}>
+    <button className="absolute left-3 top-3 flex items-center gap-2 rounded-xl border border-line bg-s1/90 px-3 py-1.5 text-sm backdrop-blur" onClick={() => setWin(W.show)}>
       <Eye size={14} aria-hidden /> {t("video.show")}
     </button>
   );
   const minimized = win.mode === "minimized";
   return (
     <section role="region" aria-label={t("video.title")} style={{ left: r.x, top: r.y, width: r.w, height: r.h, opacity: fade.opacity, pointerEvents: fade.clickThrough ? "none" : "auto" }}
-      className="absolute flex flex-col overflow-hidden rounded-panel border border-line bg-s1/95 shadow-xl transition-opacity">
+      className="absolute flex flex-col overflow-hidden rounded-2xl border border-line bg-s1/90 shadow-2xl backdrop-blur transition-opacity">
       <header className="flex cursor-move select-none items-center gap-1 border-b border-line bg-s2 px-2 py-1" onPointerDown={(e) => drag(e)}>
         <Video size={14} className="text-accent2" aria-hidden />
         <span className="me-auto truncate text-xs font-semibold">{minimized ? cam : t("video.title")}</span>

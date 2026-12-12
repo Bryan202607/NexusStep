@@ -5,8 +5,8 @@ import { enrolCancel, enrolConsent, enrolIdentity, enrolReview, enrolStart, enro
 import { formatValue, idIssue, isUnstable, stepStatus, walksLeft, type EnrolState, type ReviewRow } from "./steps.ts";
 
 type Review = { rows: ReviewRow[]; unstable: string[] };
-const btn = "rounded-ctl bg-accent px-4 py-2 font-semibold text-bg disabled:opacity-40";
-const ghost = "rounded-ctl border border-line px-4 py-2";
+const btn = "ns-btn ns-grad";
+const ghost = "ns-btn ns-btn-ghost";
 
 /** Assistant d'enrôlement en 8 étapes. L'ordre est imposé par le serveur (409 sinon) ; l'interface ne fait que le suivre. */
 export function EnrolWizard() {
@@ -31,39 +31,45 @@ export function EnrolWizard() {
 
   if (!st) {
     return (
-      <section className="p-4">
-        <h1 className="mb-3 text-lg font-semibold">{t("enrol.title")}</h1>
-        {error && <p role="alert" className="mb-2 text-bad">{error}</p>}
-        <div className="flex gap-2">
-          <button className={btn} disabled={busy} onClick={() => run(() => enrolStart(false))}>{t("enrol.start")}</button>
-          <button className={ghost} disabled={busy} onClick={() => run(() => enrolStart(true))}>{t("enrol.startSim")}</button>
+      <section className="mx-auto max-w-3xl p-5">
+        <h1 className="sr-only">{t("enrol.title")}</h1>
+        <div className="ns-card relative overflow-hidden p-8">
+          <div aria-hidden className="absolute -end-10 -top-16 h-56 w-56 rounded-full opacity-30 blur-3xl" style={{ backgroundImage: "var(--ns-grad)" }} />
+          <span aria-hidden className="relative mb-4 grid h-14 w-14 place-items-center rounded-2xl text-white" style={{ backgroundImage: "var(--ns-grad)" }}><Footprints size={28} /></span>
+          <p className="relative mb-6 text-2xl font-extrabold">{t("enrol.title")}</p>
+          {error && <p role="alert" className="relative mb-3 rounded-xl bg-bad/10 px-3 py-2 text-bad">{error}</p>}
+          <div className="relative flex flex-wrap gap-3">
+            <button className={btn} disabled={busy} onClick={() => run(() => enrolStart(false))}>{t("enrol.start")}</button>
+            <button className={ghost} disabled={busy} onClick={() => run(() => enrolStart(true))}>{t("enrol.startSim")}</button>
+          </div>
         </div>
       </section>
     );
   }
   const walking = st.step.startsWith("walk");
   return (
-    <section className="flex flex-col gap-4 p-4">
-      <h1 className="text-lg font-semibold">{t("enrol.title")}</h1>
-      {st.simulated && <p className="rounded-ctl border border-warn px-3 py-2 text-warn">{t("enrol.simBanner")}</p>}
+    <section className="mx-auto flex max-w-4xl flex-col gap-4 p-5">
+      <h1 className="sr-only">{t("enrol.title")}</h1>
+      {st.simulated && <p className="rounded-2xl border border-warn/50 bg-warn/10 px-4 py-2 text-warn">{t("enrol.simBanner")}</p>}
       <ol className="flex flex-wrap gap-2" aria-label={t("enrol.title")}>
         {st.steps.map((id, i) => {
           const s = stepStatus(i, st.index);
           return (
             <li key={id} aria-current={s === "current" ? "step" : undefined}
-              className={`flex items-center gap-1 rounded-ctl border px-2 py-1 text-sm ${s === "current" ? "border-accent text-accent" : s === "done" ? "border-ok text-ok" : "border-line text-mute"}`}>
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${s === "current" ? "border-accent bg-accent/10 text-accent" : s === "done" ? "border-ok/50 bg-ok/10 text-ok" : "border-line text-mute"}`}>
               {s === "done" ? <Check size={14} aria-hidden /> : <span aria-hidden>{i + 1}</span>}{t(`enrol.steps.${id}`)}
             </li>
           );
         })}
       </ol>
-      {error && <p role="alert" className="text-bad">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-bad">{error}</p>}
 
+      <div className="ns-card p-6">
       {st.step === "consent" && (
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="leading-relaxed">{t("enrol.consentText")}</p>
           <label className="flex flex-col gap-1">{t("enrol.userId")}
-            <input className="rounded-ctl border border-line bg-s1 px-2 py-1" value={userId} onChange={(e) => setUserId(e.target.value)} />
+            <input className="ns-input" value={userId} onChange={(e) => setUserId(e.target.value)} />
           </label>
           {userId !== "" && issue && <p className="text-sm text-bad">{t(`enrol.idIssue.${issue}`)}</p>}
           <label className="flex items-start gap-2"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />{t("enrol.consentCheck")}</label>
@@ -122,6 +128,7 @@ export function EnrolWizard() {
       {st.saved && (
         <div className="flex max-w-xl flex-col gap-3"><p className="text-ok">{t("enrol.saved")}</p><button className={btn} onClick={reset}>{t("enrol.again")}</button></div>
       )}
+      </div>
     </section>
   );
 }

@@ -45,7 +45,7 @@ def test_frontend_logic_tests_pass_when_node_is_available():
     ver = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip().lstrip("v").split(".")
     if (int(ver[0]), int(ver[1])) < (22, 6):  # --experimental-strip-types arrive avec Node 22.6
         pytest.skip(f"Node {'.'.join(ver)} trop ancien pour exécuter les tests TypeScript")
-    r = subprocess.run([node, "--experimental-strip-types", "--test", "tests/zones.test.ts", "tests/enrol.test.ts", "tests/help.test.ts"], cwd=ROOT / "desktop",
+    r = subprocess.run([node, "--experimental-strip-types", "--test", "tests/zones.test.ts", "tests/enrol.test.ts", "tests/help.test.ts", "tests/overview.test.ts"], cwd=ROOT / "desktop",
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-1000:]
 
