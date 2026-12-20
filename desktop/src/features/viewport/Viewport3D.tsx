@@ -3,13 +3,14 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, OrthographicCamera, PerspectiveCamera, GizmoHelper, GizmoViewport, Grid, Line, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { useTranslation } from "react-i18next";
-import { Eye, EyeOff, Pause, Play, RotateCcw, Camera as CamIcon, Box } from "lucide-react";
+import { Eye, EyeOff, Pause, Play, RotateCcw, Camera as CamIcon, Box, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { getState } from "../../lib/store.ts";
 import type { Rect } from "../layout/floatingWindow.ts";
 import { BONES, STYLES, boneSide, jointSide, confidenceColor, type StyleId } from "./skeleton.ts";
 import { JointSmoother } from "./smoothing.ts";
 import { AXIS_VIEWS, viewPose, fitDistance, orbitStep, cameraView, sceneBounds, navKey, type Vec3, type ViewId } from "./views.ts";
 import type { CameraPose } from "./cameraPose.ts";
+import { PREF_VIEWBAR, readFlag, writeFlag } from "../layout/prefs.ts";
 
 export type DisplayMode = "skeleton" | "cameras" | "both" | "spatial" | "calibration";
 export type { CameraPose } from "./cameraPose.ts";
@@ -168,6 +169,8 @@ export function Viewport3D({ cameras, boxRef }: { cameras: CameraPose[]; boxRef:
   const [style, setStyle] = useState<StyleId>("classic");
   const [mode, setMode] = useState<DisplayMode>("both");
   const [trails, setTrails] = useState(true);
+  const [bar, setBar] = useState(() => readFlag(PREF_VIEWBAR, true));  // barre reculable : repliée, elle ne laisse qu'un bouton et la scène est dégagée
+  const toggleBar = () => setBar((b) => { writeFlag(PREF_VIEWBAR, !b); return !b; });
   const go = (id: ViewId) => { setView(id); nav.current?.view(id); };
   const nextCamera = () => { // pavé 0 : passe de caméra calibrée en caméra calibrée
     const cal = cameras.filter((c) => c.calibrated);
@@ -214,6 +217,10 @@ export function Viewport3D({ cameras, boxRef }: { cameras: CameraPose[]; boxRef:
 
       {/* Barre du haut : vues, modes, styles. Alignée à droite avec 400 px réservés à gauche : le coin haut-gauche appartient à la fenêtre vidéo. */}
       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-end pe-3 ps-[400px]">
+        {!bar ? (
+          <button type="button" aria-expanded={false} aria-label={t("viewport.barShow")} title={t("viewport.barShow")} onClick={toggleBar}
+            className="pointer-events-auto flex items-center gap-1.5 rounded-2xl border border-line bg-s1/85 px-3 py-2 text-xs text-mute backdrop-blur hover:text-fg"><SlidersHorizontal size={14} aria-hidden />{t("viewport.barShort")}</button>
+        ) : (
         <div role="toolbar" aria-label="viewport" className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-s1/85 p-1 text-xs backdrop-blur">
           <button aria-label={live ? t("viewport.freeze") : t("viewport.resume")} title={live ? t("viewport.freeze") : t("viewport.resume")} aria-pressed={!live} onClick={() => setLive((l) => !l)} className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 ${live ? "text-ok" : "bg-warn text-bg"}`}>{live ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}{live ? t("viewport.live") : t("viewport.frozen")}</button>
           <button aria-label={t("viewport.hide")} title={t("viewport.hide")} onClick={() => setVisible(false)} className="rounded-xl px-2.5 py-1.5 text-mute hover:text-fg"><EyeOff size={14} aria-hidden /></button>
@@ -230,7 +237,10 @@ export function Viewport3D({ cameras, boxRef }: { cameras: CameraPose[]; boxRef:
             {(Object.keys(STYLES) as StyleId[]).map((s) => <option key={s} value={s}>{t(`viewport.styles.${s}`)}</option>)}
           </select>
           <label className="flex items-center gap-1 px-1 text-mute"><input type="checkbox" checked={trails} onChange={(e) => setTrails(e.target.checked)} />{t("viewport.trails")}</label>
+          <span className="mx-1 h-4 w-px bg-line" />
+          <button type="button" aria-expanded aria-label={t("viewport.barHide")} title={t("viewport.barHide")} onClick={toggleBar} className="rounded-xl px-2.5 py-1.5 text-mute hover:text-fg"><ChevronUp size={14} aria-hidden /></button>
         </div>
+        )}
       </div>
       {/* Légende gauche/droite : coin bas-gauche, hors de la zone centrale de la brindille. */}
       <div className="pointer-events-none absolute bottom-3 start-3 flex gap-3 rounded-xl bg-s1/80 px-3 py-1.5 text-[11px] backdrop-blur">

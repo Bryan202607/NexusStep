@@ -45,7 +45,7 @@ def test_frontend_logic_tests_pass_when_node_is_available():
     ver = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip().lstrip("v").split(".")
     if (int(ver[0]), int(ver[1])) < (22, 6):  # --experimental-strip-types arrive avec Node 22.6
         pytest.skip(f"Node {'.'.join(ver)} trop ancien pour exécuter les tests TypeScript")
-    r = subprocess.run([node, "--experimental-strip-types", "--test", "tests/zones.test.ts", "tests/enrol.test.ts", "tests/help.test.ts", "tests/overview.test.ts"], cwd=ROOT / "desktop",
+    r = subprocess.run([node, "--experimental-strip-types", "--test", "tests/zones.test.ts", "tests/enrol.test.ts", "tests/help.test.ts", "tests/overview.test.ts", "tests/simulation.test.ts", "tests/certs.test.ts", "tests/prefs.test.ts"], cwd=ROOT / "desktop",
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-1000:]
 
@@ -86,3 +86,21 @@ def test_i18n_languages_have_identical_keys():
         return out
     i18n = ROOT / "desktop" / "src" / "i18n"
     assert flat(json.loads((i18n / "fr.json").read_text(encoding="utf-8"))) == flat(json.loads((i18n / "en.json").read_text(encoding="utf-8")))
+
+
+def test_certs_assistant_matches_backend_roles_and_message():
+    """L'assistant de certificats (TypeScript) doit suivre les rôles de la PKI et le message de refus du service."""
+    from nexusstep.net import pki
+    ts = (TS / "features" / "auth" / "certs.ts").read_text(encoding="utf-8")
+    roles = re.search(r"export const ROLES = \[([^\]]*)\]", ts).group(1)
+    assert tuple(re.findall(r'"(\w+)"', roles)) == pki.ROLES
+    prefix = re.search(r'MISSING_PREFIX = "([^"]+)"', ts).group(1)
+    assert f'"{prefix} : "' in (ROOT / "nexusstep" / "api" / "service.py").read_text(encoding="utf-8")
+
+
+def test_layout_controls_have_labels_in_both_languages():
+    """Retour à l'accueil, panneau reculable et barre de vue repliable : libellés présents en FR et EN."""
+    for lang in ("fr", "en"):
+        d = json.loads((TS / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        assert d["nav"]["back"] and d["session"]["panelHide"] and d["session"]["panelShow"]
+        assert d["viewport"]["barHide"] and d["viewport"]["barShow"] and d["viewport"]["barShort"]

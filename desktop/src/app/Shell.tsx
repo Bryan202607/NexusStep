@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Activity, Users, UserPlus, History as HistoryIcon, Camera, ShieldCheck, Settings as SettingsIcon, Lock, HelpCircle, Info as InfoIcon, Bell, LayoutDashboard, LogOut } from "lucide-react";
+import { Activity, Users, UserPlus, History as HistoryIcon, Camera, ShieldCheck, Settings as SettingsIcon, Lock, HelpCircle, Info as InfoIcon, Bell, LayoutDashboard, LogOut, ArrowLeft } from "lucide-react";
 import { Overview } from "../features/overview/Overview.tsx";
 import { Profiles } from "../features/profiles/Profiles.tsx";
 import { EnrolWizard } from "../features/enrol/EnrolWizard.tsx";
@@ -39,17 +39,25 @@ const NAV: { group: "main" | "manage" | "system"; items: NavItem[] }[] = [
   ] },
 ];
 
-/** Navigation latérale + en-tête. Masquer une page selon le rôle n'est qu'un confort : le serveur refuse de toute façon (403). */
+/** Accueil = menu complet ; toutes les autres pages occupent tout l'écran, avec un bouton « Retour à l'accueil » (ou Alt+←).
+ *  Masquer une page selon le rôle n'est qu'un confort : le serveur refuse de toute façon (403). */
 export function Shell({ session, live, onLogout }: { session: Session; live: ReactNode; onLogout: () => void }) {
   const { t } = useTranslation();
   const [page, setPage] = useState<PageId>("overview");
   const unread = unreadCount(useApp((s) => s.notices));
   const connected = useApp((s) => s.connected);
   const group = session.mode === "GROUPÉ";
+  const home = page === "overview";
+  useEffect(() => {
+    if (home) return;
+    const onKey = (e: KeyboardEvent) => { if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); setPage("overview"); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [home]);
   // La vue 3D reste montée (masquée) pour ne pas perdre le flux ni la caméra en changeant de page.
   return (
-    <div className="grid h-full grid-cols-[76px_minmax(0,1fr)] text-fg lg:grid-cols-[264px_minmax(0,1fr)]">
-      <nav aria-label="Navigation" className="flex min-h-0 flex-col gap-1 overflow-y-auto border-e border-line bg-s1/80 p-3 backdrop-blur">
+    <div className={`grid h-full text-fg ${home ? "grid-cols-[76px_minmax(0,1fr)] lg:grid-cols-[264px_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]"}`}>
+      {home && <nav aria-label="Navigation" className="ns-quiet-scroll flex min-h-0 flex-col gap-1 overflow-y-auto border-e border-line bg-s1/80 p-3 backdrop-blur">
         <div className="mb-3 flex items-center gap-3 px-1 py-2"><Logo size={38} /><span className="hidden text-xl font-extrabold tracking-tight lg:inline">{t("app.name")}</span></div>
         {NAV.map((g) => {
           const items = g.items.filter((n) => !n.admin || session.admin);
@@ -77,9 +85,14 @@ export function Shell({ session, live, onLogout }: { session: Session; live: Rea
           <div className="hidden min-w-0 flex-1 lg:block"><p className="truncate text-sm font-semibold">{session.username}</p><p className="truncate text-xs text-mute">{session.role}</p></div>
           <button className="rounded-xl p-2 text-mute hover:bg-bg hover:text-bad" aria-label={t("nav.logout")} title={t("nav.logout")} onClick={onLogout}><LogOut size={18} aria-hidden /></button>
         </div>
-      </nav>
+      </nav>}
       <div className="flex min-h-0 min-w-0 flex-col">
         <header className="flex items-center gap-3 border-b border-line bg-bg/60 px-6 py-3 backdrop-blur">
+          {!home && (
+            <button type="button" className="ns-btn ns-btn-ghost !px-3 !py-1.5" onClick={() => setPage("overview")} title="Alt+←">
+              <ArrowLeft size={16} aria-hidden />{t("nav.back")}
+            </button>
+          )}
           <p className="text-xl font-bold">{t(`nav.${page}`)}</p>
           <div className="ms-auto flex items-center gap-2">
             <Chip tone={connected ? "ok" : "bad"}><Dot on={connected} pulse />{connected ? t("header.online") : t("header.offline")}</Chip>

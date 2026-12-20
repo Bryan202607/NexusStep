@@ -51,7 +51,10 @@
     "show": "Show the live 3D view",
     "ortho": "Toggle perspective / orthographic (5)",
     "fromCamera": "View from a calibrated camera (0)",
-    "shortcuts": "3D view: Blender-style shortcuts (numpad) — 1 front, 3 side, 7 top, Ctrl = opposite, 5 ortho, 0 camera, 4/6/8/2 orbit, . frame, +/− zoom"
+    "shortcuts": "3D view: Blender-style shortcuts (numpad) — 1 front, 3 side, 7 top, Ctrl = opposite, 5 ortho, 0 camera, 4/6/8/2 orbit, . frame, +/− zoom",
+    "barShow": "Show view controls",
+    "barHide": "Collapse view controls",
+    "barShort": "View"
   },
   "video": {
     "title": "Live video",
@@ -81,7 +84,10 @@
   "session": {
     "start": "Start session",
     "stop": "Stop",
-    "simulate": "Test mode"
+    "simulate": "Test mode",
+    "panel": "Session panel",
+    "panelHide": "Hide panel",
+    "panelShow": "Show panel"
   },
   "auth": {
     "title": "Sign in",
@@ -120,7 +126,8 @@
       "main": "Main",
       "manage": "Management",
       "system": "System"
-    }
+    },
+    "back": "Back to home"
   },
   "profiles": {
     "title": "Biometric profiles",
@@ -439,6 +446,115 @@
     "sub": "Access control by gait: no badge, no contact, no password to remember.",
     "point1": "Real biometrics in official sessions",
     "point2": "Encrypted data, no secret in the interface",
-    "point3": "One workstation or up to four networked machines"
+    "point3": "One workstation or up to four networked machines",
+    "pki": {
+      "missingTitle": "Certificates missing",
+      "missingBody": "Group mode links the machines over an encrypted network: each machine needs its own certificates (node.crt, node.key, ca.crt). They do not exist in this folder yet. You can create them now, in one click.",
+      "missingPartial": "Certificates already exist on this workstation, but the folder entered above is incomplete. Enter the right folder or use this workstation's one.",
+      "missingFiles": "Certificates missing in the folder entered: {{files}}.",
+      "noOverwrite": "Certificates already created in {{dir}} are never replaced.",
+      "use": "Use this workstation's certificates",
+      "generate": "Generate certificates",
+      "formTitle": "Address of each of the four machines",
+      "formHint": "Each certificate carries its machine's IP address: that is how we check we are talking to the right machine. Addresses are suggested from machine 1; fix them if needed.",
+      "role": {
+        "db": "Machine 1: database",
+        "fusion": "Machine 2: 3D fusion (cameras)",
+        "skeleton": "Machine 3: skeleton",
+        "orchestrator": "Machine 4: this workstation (orchestration)"
+      },
+      "badIp": "An IP address is invalid (example: 192.168.1.11).",
+      "duplicate": "Two machines share the same address: fine for a trial on a single workstation, not for a real group.",
+      "create": "Create certificates",
+      "cancel": "Cancel",
+      "created": "Certificates created in {{dir}}. This workstation's folder is already filled in above: save the mode.",
+      "existing": "This workstation's certificates: where to copy them",
+      "copyTitle": "To copy to the other machines",
+      "copyTo": "Machine {{machine}}:",
+      "copyPath": "Copy the folder path",
+      "copyRule": "Copy only each machine's own folder (USB key or internal network) and enter it in that machine's certificate setting. The \"orchestrator\" folder stays on this workstation.",
+      "caWarning": "Never copy the \"ca\" folder: it holds the authority's key, which must stay on this workstation only (back it up somewhere safe)."
+    }
+  },
+  "sim": {
+    "badge": "SIMULATION",
+    "banner": "Synthetic data: nothing is written to the official journal and no real access is opened.",
+    "tab": {
+      "bench": "Test bench",
+      "measures": "Measures"
+    },
+    "auto": "Automatic cycle",
+    "autoHint": "Alice, a stranger, then Bruno, in a loop.",
+    "pick": "Choose the next pass",
+    "group": {
+      "people": "People",
+      "gait": "Gait",
+      "faults": "Faults and edge cases",
+      "other": "Other"
+    },
+    "scenario": {
+      "alice": {
+        "title": "Alice (enrolled)",
+        "hint": "Simulated profile, should be recognised."
+      },
+      "bruno": {
+        "title": "Bruno (enrolled)",
+        "hint": "Second simulated profile."
+      },
+      "stranger": {
+        "title": "Stranger",
+        "hint": "No profile: must be refused."
+      },
+      "fast": {
+        "title": "Alice running",
+        "hint": "Same person, pace too fast."
+      },
+      "slow": {
+        "title": "Alice dawdling",
+        "hint": "Same person, pace too slow."
+      },
+      "short": {
+        "title": "Pass too short",
+        "hint": "Too few frames to measure the gait."
+      },
+      "cameras": {
+        "title": "Camera lost",
+        "hint": "A stream drops: refused by default."
+      },
+      "calibration": {
+        "title": "Calibration missing",
+        "hint": "Image does not match the calibration."
+      },
+      "nobody": {
+        "title": "Nobody",
+        "hint": "Nothing walks by: this is not a refusal."
+      }
+    },
+    "expect": {
+      "granted": "Should be granted",
+      "refused": "Should be refused",
+      "none": "Nothing to detect"
+    },
+    "outcome": {
+      "granted": "Granted",
+      "refused": "Refused",
+      "none": "No pass"
+    },
+    "noise": "Sensor noise",
+    "noiseHint": "The higher it is, the worse recognition gets.",
+    "noiseValue": "{{v}} px",
+    "speed": "Playback speed",
+    "history": "Latest simulated passes",
+    "historyEmpty": "No pass yet: pick a scenario above.",
+    "tally": "{{ok}} as expected out of {{total}}",
+    "gaps": "{{n}} gap(s)",
+    "ok": "As expected",
+    "gap": "Gap",
+    "gapNoise": "Sensor noise ({{v}} px) may explain this refusal.",
+    "expected": "Expected",
+    "obtained": "Got",
+    "busy": "Pass in progress…",
+    "queued": "{{n}} waiting",
+    "error": "Test bench unavailable: {{msg}}"
   }
 }

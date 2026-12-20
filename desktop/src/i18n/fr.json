@@ -51,7 +51,10 @@
     "show": "Afficher la vue 3D en direct",
     "ortho": "Basculer perspective / orthographique (5)",
     "fromCamera": "Voir depuis une caméra calibrée (0)",
-    "shortcuts": "Vue 3D : raccourcis façon Blender (pavé numérique) — 1 face, 3 côté, 7 dessus, Ctrl = opposé, 5 ortho, 0 caméra, 4/6/8/2 orbite, . cadrer, +/− zoom"
+    "shortcuts": "Vue 3D : raccourcis façon Blender (pavé numérique) — 1 face, 3 côté, 7 dessus, Ctrl = opposé, 5 ortho, 0 caméra, 4/6/8/2 orbite, . cadrer, +/− zoom",
+    "barShow": "Afficher les commandes de vue",
+    "barHide": "Replier les commandes de vue",
+    "barShort": "Vue"
   },
   "video": {
     "title": "Vidéo temps réel",
@@ -81,7 +84,10 @@
   "session": {
     "start": "Démarrer la session",
     "stop": "Arrêter",
-    "simulate": "Mode test"
+    "simulate": "Mode test",
+    "panel": "Panneau de session",
+    "panelHide": "Masquer le panneau",
+    "panelShow": "Afficher le panneau"
   },
   "auth": {
     "title": "Connexion",
@@ -120,7 +126,8 @@
       "main": "Principal",
       "manage": "Gestion",
       "system": "Système"
-    }
+    },
+    "back": "Retour à l'accueil"
   },
   "profiles": {
     "title": "Profils biométriques",
@@ -439,6 +446,115 @@
     "sub": "Le contrôle d'accès par la démarche : sans badge, sans contact, sans mot de passe à retenir.",
     "point1": "Biométrie réelle en session officielle",
     "point2": "Données chiffrées, aucun secret côté interface",
-    "point3": "Un poste seul ou jusqu'à quatre machines en réseau"
+    "point3": "Un poste seul ou jusqu'à quatre machines en réseau",
+    "pki": {
+      "missingTitle": "Certificats manquants",
+      "missingBody": "Le mode Groupé relie les machines par un réseau chiffré : chaque machine a besoin de ses certificats (node.crt, node.key, ca.crt). Ils n'existent pas encore dans ce dossier. Vous pouvez les créer maintenant, en un clic.",
+      "missingPartial": "Des certificats existent déjà sur ce poste, mais le dossier indiqué ci-dessus est incomplet. Indiquez le bon dossier ou utilisez celui de ce poste.",
+      "missingFiles": "Certificats manquants dans le dossier indiqué : {{files}}.",
+      "noOverwrite": "Les certificats déjà créés dans {{dir}} ne sont jamais remplacés.",
+      "use": "Utiliser les certificats de ce poste",
+      "generate": "Générer les certificats",
+      "formTitle": "Adresse de chacune des quatre machines",
+      "formHint": "Chaque certificat porte l'adresse IP de sa machine : c'est ce qui permet de vérifier qu'on parle bien à la bonne machine. Adresses proposées à partir de la machine 1 ; corrigez-les si besoin.",
+      "role": {
+        "db": "Machine 1 : base de données",
+        "fusion": "Machine 2 : fusion 3D (caméras)",
+        "skeleton": "Machine 3 : squelette",
+        "orchestrator": "Machine 4 : ce poste (orchestration)"
+      },
+      "badIp": "Une adresse IP est invalide (exemple : 192.168.1.11).",
+      "duplicate": "Deux machines ont la même adresse : c'est possible pour un essai sur un seul poste, pas pour un vrai groupe.",
+      "create": "Créer les certificats",
+      "cancel": "Annuler",
+      "created": "Certificats créés dans {{dir}}. Le dossier de ce poste est déjà indiqué ci-dessus : enregistrez le mode.",
+      "existing": "Certificats de ce poste : où les copier",
+      "copyTitle": "À copier sur les autres machines",
+      "copyTo": "Machine {{machine}} :",
+      "copyPath": "Copier le chemin du dossier",
+      "copyRule": "Copiez uniquement le dossier de chaque machine (clé USB ou réseau interne) et indiquez-le dans son propre réglage de certificats. Le dossier « orchestrator » reste sur ce poste.",
+      "caWarning": "Ne copiez jamais le dossier « ca » : il contient la clé de l'autorité, qui doit rester uniquement sur ce poste (sauvegardez-la en lieu sûr)."
+    }
+  },
+  "sim": {
+    "badge": "SIMULATION",
+    "banner": "Données synthétiques : rien n'est écrit au journal officiel et aucun accès réel n'est ouvert.",
+    "tab": {
+      "bench": "Banc d'essai",
+      "measures": "Mesures"
+    },
+    "auto": "Défilement automatique",
+    "autoHint": "Alice, un inconnu puis Bruno, en boucle.",
+    "pick": "Choisissez le prochain passage",
+    "group": {
+      "people": "Personnes",
+      "gait": "Allure",
+      "faults": "Pannes et cas limites",
+      "other": "Autres"
+    },
+    "scenario": {
+      "alice": {
+        "title": "Alice (enrôlée)",
+        "hint": "Profil simulé, doit être reconnue."
+      },
+      "bruno": {
+        "title": "Bruno (enrôlé)",
+        "hint": "Second profil simulé."
+      },
+      "stranger": {
+        "title": "Inconnu",
+        "hint": "Aucun profil : doit être refusé."
+      },
+      "fast": {
+        "title": "Alice qui court",
+        "hint": "Même personne, allure trop rapide."
+      },
+      "slow": {
+        "title": "Alice qui traîne",
+        "hint": "Même personne, allure trop lente."
+      },
+      "short": {
+        "title": "Passage trop court",
+        "hint": "Trop peu d'images pour mesurer la marche."
+      },
+      "cameras": {
+        "title": "Caméra perdue",
+        "hint": "Un flux coupe : refus par défaut."
+      },
+      "calibration": {
+        "title": "Calibration absente",
+        "hint": "Image incompatible avec la calibration."
+      },
+      "nobody": {
+        "title": "Personne",
+        "hint": "Rien ne passe : ce n'est pas un refus."
+      }
+    },
+    "expect": {
+      "granted": "Doit être autorisé",
+      "refused": "Doit être refusé",
+      "none": "Rien à détecter"
+    },
+    "outcome": {
+      "granted": "Autorisé",
+      "refused": "Refusé",
+      "none": "Aucun passage"
+    },
+    "noise": "Bruit des capteurs",
+    "noiseHint": "Plus il est élevé, plus la reconnaissance se dégrade.",
+    "noiseValue": "{{v}} px",
+    "speed": "Vitesse de lecture",
+    "history": "Derniers passages simulés",
+    "historyEmpty": "Aucun passage pour l'instant : choisissez un scénario ci-dessus.",
+    "tally": "{{ok}} conformes sur {{total}}",
+    "gaps": "{{n}} écart(s)",
+    "ok": "Conforme",
+    "gap": "Écart",
+    "gapNoise": "Le bruit des capteurs ({{v}} px) peut expliquer ce refus.",
+    "expected": "Attendu",
+    "obtained": "Obtenu",
+    "busy": "Passage en cours…",
+    "queued": "{{n}} en attente",
+    "error": "Banc d'essai indisponible : {{msg}}"
   }
 }

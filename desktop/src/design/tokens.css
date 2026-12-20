@@ -27,6 +27,16 @@
 }
 html, body, #root { height: 100%; margin: 0; background: var(--ns-bg); color: var(--ns-fg); font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
 body { background-image: radial-gradient(900px 500px at 85% -10%, rgba(255, 90, 120, 0.10), transparent 60%), radial-gradient(700px 500px at -10% 110%, rgba(167, 139, 250, 0.08), transparent 60%); background-attachment: fixed; }
+/* Barres de défilement fines et sombres (WebView2 : propriétés standard ; repli WebKit ailleurs). Plus de grosse barre blanche avec flèches. */
+:root { color-scheme: dark; }
+* { scrollbar-width: thin; scrollbar-color: rgba(155, 154, 168, 0.30) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(155, 154, 168, 0.30); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(155, 154, 168, 0.55); border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.ns-quiet-scroll { scrollbar-width: none; }            /* menu : défile à la molette, sans barre visible */
+.ns-quiet-scroll::-webkit-scrollbar { display: none; }
 :focus-visible { outline: 2px solid var(--ns-accent2); outline-offset: 2px; }          /* focus toujours visible (WCAG 2.4.7) */
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 [dir="rtl"] .ns-flip { transform: scaleX(-1); }

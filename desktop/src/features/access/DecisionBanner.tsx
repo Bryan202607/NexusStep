@@ -35,3 +35,16 @@ export function DecisionBanner({ state, reason, nearest }: { state: AccessState;
     </div>
   );
 }
+
+/** Version compacte (panneau replié) : icône + couleur, et le libellé en texte caché et en infobulle (jamais la couleur seule). */
+export function DecisionBadge({ state }: { state: AccessState }) {
+  const { t } = useTranslation();
+  const v = describeAccess(state);
+  const Icon = ICONS[v.icon];
+  const label = t(v.labelKey);
+  return (
+    <span role="status" aria-live="polite" title={label} className={`grid h-11 w-11 place-items-center rounded-2xl ${TONE[v.tone].badge}`}>
+      <Icon className={v.icon === "loader" ? "animate-spin" : ""} size={22} aria-hidden /><span className="sr-only">{label}</span>
+    </span>
+  );
+}

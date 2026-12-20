@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.13.2 — 2026-12-20
+- Menu seulement sur l'accueil avec bouton Retour, panneau de session et barre de vue reculables, barres de défilement discrètes
+
+## 0.13.1 — 2026-12-13
+- Mode Groupé : génération des certificats depuis l'application (autorité + 4 machines), messages d'erreur clairs, jamais d'écrasement
+
+## 0.13.0 — 2026-12-13
+- Simulation interactive : banc d'essai à scénarios (personnes, allures, pannes), bruit et vitesse réglables, attendu/obtenu, bandeau SIMULATION
+
 ## 0.12.0 — 2026-12-12
 - Refonte visuelle : palette chaude, accueil à widgets, menu et en-tête, choix Individuel/Groupé à la connexion, architecture des machines, écrans restylés
 
