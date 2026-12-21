@@ -4,6 +4,8 @@ import { LogIn, KeyRound, Cpu, Network, Wifi, WifiOff, ShieldCheck, Lock } from 
 import { login, changePassword, getSetup, putSetup, testGroup, type SetupState } from "../../lib/client.ts";
 import { passwordIssue } from "./passwordPolicy.ts";
 import { Logo } from "../../design/ui.tsx";
+import { GroupCerts } from "./GroupCerts.tsx";
+import { certsMissing, isMissingCertsMessage } from "./certs.ts";
 
 export interface Session { role: string; official: boolean; admin: boolean; username: string; mode: string }
 type Mode = "individual" | "group";
@@ -23,7 +25,8 @@ export function Login({ onReady }: { onReady: (s: Session) => void }) {
   const [host, setHost] = useState("");
   const [port, setPort] = useState("7001");
   const [certs, setCerts] = useState("pki/orchestrator");
-  const [probe, setProbe] = useState<{ ok: boolean; text: string } | null>(null);
+  const [probe, setProbe] = useState<{ ok: boolean; text: string; missing: string[] } | null>(null);
+  const [applyMissing, setApplyMissing] = useState(false);
   const [setupMsg, setSetupMsg] = useState<string | null>(null);
 
   const adopt = (s: SetupState) => {
@@ -36,16 +39,25 @@ export function Login({ onReady }: { onReady: (s: Session) => void }) {
   const dirty = setup !== null && (mode !== setup.mode || (mode === "group" && (group.db_host !== (setup.group?.db_host ?? "") || group.db_port !== (setup.group?.db_port ?? 0) || group.certs !== (setup.group?.certs ?? ""))));
 
   const apply = async () => {
-    setSetupMsg(null); setBusy(true);
+    setSetupMsg(null); setApplyMissing(false); setBusy(true);
     try { adopt(await putSetup(mode, mode === "group" ? group : null)); setSetupMsg(t("setup.applied")); setProbe(null); }
-    catch (e) { setSetupMsg((e as Error).message); } finally { setBusy(false); }
+    catch (e) { const m = (e as Error).message; setApplyMissing(isMissingCertsMessage(m)); setSetupMsg(m); } finally { setBusy(false); }
   };
   const test = async () => {
     setProbe(null); setBusy(true);
     try {
       const r = await testGroup(group);
-      setProbe(r.up ? { ok: true, text: t("setup.reachable", { ms: r.ms ?? 0 }) } : { ok: false, text: t("setup.unreachable", { msg: r.error ?? "" }) });
-    } catch (e) { setProbe({ ok: false, text: (e as Error).message }); } finally { setBusy(false); }
+      setProbe(r.up ? { ok: true, text: t("setup.reachable", { ms: r.ms ?? 0 }), missing: [] } : { ok: false, text: (r.missing?.length ?? 0) > 0 ? t("setup.pki.missingFiles", { files: r.missing.join(", ") }) : t("setup.unreachable", { msg: r.error ?? "" }), missing: r.missing ?? [] });
+    } catch (e) { setProbe({ ok: false, text: (e as Error).message, missing: [] }); } finally { setBusy(false); }
+  };
+
+  const missing = mode === "group" && certsMissing({
+    certs, applyFailedMissing: applyMissing, probeMissing: probe?.missing, savedCerts: setup?.group?.certs, savedMissing: setup?.group?.certs_missing,
+    pki: setup?.pki,
+  });
+  const afterCreated = (r: { certs: string }) => {
+    setCerts(r.certs); setProbe(null); setApplyMissing(false); setSetupMsg(null);
+    getSetup().then(setSetup).catch(() => undefined);  // rafraîchit l'état des certificats sans toucher au formulaire
   };
 
   const submit = async (e: FormEvent) => {
@@ -107,7 +119,8 @@ export function Login({ onReady }: { onReady: (s: Session) => void }) {
                     <label className="block text-sm">{t("setup.host")}<input className="ns-input mt-1" value={host} onChange={(e) => setHost(e.target.value)} placeholder="192.168.1.11" /></label>
                     <label className="block text-sm">{t("setup.port")}<input className="ns-input mt-1" inputMode="numeric" value={port} onChange={(e) => setPort(e.target.value)} /></label>
                   </div>
-                  <label className="block text-sm">{t("setup.certs")}<input className="ns-input mt-1" value={certs} onChange={(e) => setCerts(e.target.value)} /></label>
+                  <label className="block text-sm">{t("setup.certs")}<input className="ns-input mt-1" value={certs} onChange={(e) => { setCerts(e.target.value); setApplyMissing(false); setProbe(null); }} /></label>
+                  <GroupCerts host={host} missing={missing} pki={setup.pki} onCreated={afterCreated} onUse={(dir) => { setCerts(dir); setApplyMissing(false); setProbe(null); }} />
                   <div className="flex flex-wrap items-center gap-3">
                     <button type="button" className="ns-btn ns-btn-ghost" disabled={busy || !host.trim()} onClick={test}>{probe?.ok ? <Wifi size={16} aria-hidden /> : <WifiOff size={16} aria-hidden />}{t("setup.test")}</button>
                     {probe && <span role="status" className={`text-sm ${probe.ok ? "text-ok" : "text-bad"}`}>{probe.text}</span>}
@@ -120,7 +133,7 @@ export function Login({ onReady }: { onReady: (s: Session) => void }) {
                   <span className="text-xs text-warn">{t("setup.needApply")}</span>
                 </div>
               )}
-              {setupMsg && <p role="status" className="text-sm text-accent2">{setupMsg}</p>}
+              {setupMsg && <p role="status" className={`rounded-xl px-3 py-2 text-sm ${applyMissing ? "bg-bad/10 text-bad" : "bg-s2 text-fg"}`}>{setupMsg}</p>}
             </fieldset>
           )}
 

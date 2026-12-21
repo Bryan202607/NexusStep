@@ -27,7 +27,17 @@ export async function logout(): Promise<void> {
 export const changePassword = (oldPw: string, next: string) => api<{ ok: boolean }>("/auth/password", { method: "POST", body: JSON.stringify({ old: oldPw, new: next }) });
 export const getCalibration = () => api<{ cameras: import("../features/viewport/cameraPose.ts").CalibrationCam[]; balance: boolean; remote?: boolean }>("/calibration");
 export const prepareUpdate = (toVersion: string) => api<{ backup: string }>("/system/prepare-update", { method: "POST", body: JSON.stringify({ to_version: toVersion }) });
-export const startRun = (simulate: boolean) => api<{ kind: string }>("/sessions", { method: "POST", body: JSON.stringify({ simulate }) });
+/** `auto` (simulation seulement) : false = banc d'essai piloté scénario par scénario, true = défilement automatique. */
+export const startRun = (simulate: boolean, auto = true) => api<{ kind: string }>("/sessions", { method: "POST", body: JSON.stringify({ simulate, auto }) });
+
+export type SimState =
+  | { active: false }
+  | { active: true; auto: boolean; noise_px: number; speed: number; queued: number; busy: boolean;
+      history: import("../features/simulation/model.ts").SimEntry[]; scenarios: import("../features/simulation/model.ts").SimScenario[] };
+export const getSimulation = () => api<SimState>("/simulation");
+export const simPass = (scenario: string) => api<{ queued: number }>("/simulation/pass", { method: "POST", body: JSON.stringify({ scenario }) });
+export const simSettings = (patch: { auto?: boolean; noise_px?: number; speed?: number }) =>
+  api<SimState>("/simulation/settings", { method: "PUT", body: JSON.stringify(patch) });
 export const stopRun = () => api<{ ok: boolean }>("/sessions/stop", { method: "POST" });
 
 export interface ProfileRow { user_id: string; active: boolean }
@@ -57,12 +67,16 @@ export const getVersion = () => api<{ app: string; schema_protocol: number; db_s
 
 /** Mode de fonctionnement (Individuel / Groupé) : réglé avant la connexion, refusé tant qu'une session est ouverte. */
 export interface GroupInfo { certs: string; db_host: string; db_port: number; certs_missing?: string[] }
-export interface SetupState { mode: "individual" | "group"; editable: boolean; locked: boolean; group: GroupInfo | null }
+export interface PkiStatus { dir: string; ca: boolean; roles: Record<string, boolean>; folders: Record<string, string>; any: boolean; complete: boolean }
+export interface PkiResult { dir: string; ca: string; certs: string; ips: Record<string, string>; folders: Record<string, string>; days: number }
+export interface SetupState { mode: "individual" | "group"; editable: boolean; locked: boolean; group: GroupInfo | null; pki: PkiStatus }
 export const getSetup = () => api<SetupState>("/setup");
 export const putSetup = (mode: "individual" | "group", group: { certs: string; db_host: string; db_port: number } | null) =>
   api<SetupState>("/setup", { method: "PUT", body: JSON.stringify({ mode, group }) });
 export const testGroup = (g: { certs: string; db_host: string; db_port: number }) =>
-  api<{ up: boolean; ms: number | null; error: string | null }>("/setup/test", { method: "POST", body: JSON.stringify(g) });
+  api<{ up: boolean; ms: number | null; error: string | null; missing: string[] }>("/setup/test", { method: "POST", body: JSON.stringify(g) });
+/** Crée l'autorité et les certificats des quatre machines (refusé s'ils existent déjà : rien n'est écrasé, aucune clé ne revient à l'interface). */
+export const generatePki = (ips: Record<string, string>) => api<PkiResult>("/setup/pki", { method: "POST", body: JSON.stringify({ ips }) });
 export type Machines = Record<string, { host: string; port: number }>;
 export const getCluster = () => api<{ machines: Machines | null }>("/admin/cluster");
 export const setCluster = (machines: Machines) => api<{ ok: boolean }>("/admin/cluster", { method: "PUT", body: JSON.stringify({ machines }) });
