@@ -11,4 +11,3 @@ build/
 *.spec
 *.ico
 !desktop/src-tauri/icons/*.ico
-
