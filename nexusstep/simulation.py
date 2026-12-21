@@ -113,11 +113,17 @@ def synthetic_board_views(board: BoardConfig, K: np.ndarray, dist: np.ndarray, s
 
 
 def simulate_walk(rig: Rig, body: Body, rng: np.random.Generator, noise_px: float = 1.0, fps: int = 24,
-                  duration: float = 2.4, randomize: bool = True) -> tuple[np.ndarray, list[dict[str, np.ndarray]]]:
+                  duration: float = 2.4, randomize: bool = True, speed: float | None = None,
+                  cadence_hz: float | None = None) -> tuple[np.ndarray, list[dict[str, np.ndarray]]]:
     """Une marche simulée : vérité terrain (F, 17, 3) et détections 2D bruitées par image.
-    `randomize` fait varier phase, vitesse et cadence d'une marche à l'autre."""
+    `randomize` fait varier phase, vitesse et cadence d'une marche à l'autre ; `speed` / `cadence_hz` imposent une allure
+    (marche rapide ou lente) sans changer tirage aléatoire ni longueurs d'os."""
     kw = {}
     if randomize:
         kw = {"phase": rng.uniform(0, 2 * np.pi), "speed": rng.normal(1.2, 0.05), "cadence_hz": rng.normal(0.9, 0.03)}
+    if speed is not None:
+        kw["speed"] = speed
+    if cadence_hz is not None:
+        kw["cadence_hz"] = cadence_hz
     truth = np.stack([walking_pose(body, t, **kw) for t in np.arange(0, duration, 1 / fps)])
     return truth, [detect_2d(rig, p, rng, noise_px) for p in truth]

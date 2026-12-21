@@ -111,7 +111,11 @@ class SimulatedCapture:
         self.preview: list[dict[str, np.ndarray]] | None = None
 
     def detect_walk(self) -> tuple[Detections, float]:
-        truth, dets = simulate_walk(self.rig, self.body, self.rng, self.noise_px, self.fps, self.duration)
+        return self._walk()
+
+    def _walk(self, speed: float | None = None, cadence_hz: float | None = None) -> tuple[Detections, float]:
+        truth, dets = simulate_walk(self.rig, self.body, self.rng, self.noise_px, self.fps, self.duration,
+                                    speed=speed, cadence_hz=cadence_hz)
         self.preview = [{cid: synthetic_thumb(self.rig.cameras[cid].size, self.rig.project(cid, truth[i])[:, :2], det[cid])
                          for cid in det} for i, det in enumerate(dets)]
         return dets, float(self.fps)

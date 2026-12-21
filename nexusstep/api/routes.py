@@ -2,13 +2,15 @@
 la session de l'utilisateur voyage dans l'en-tête X-Session."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel
 
+from ..calibration.geometry import CalibrationError
 from ..net.wire import NetError
 from ..security.crypto import AuthError, SecurityError, TamperError
 from ..security.rbac import PermissionDenied
 from .enrol import EnrolError
+from .lab import LabError
 from .service import AppService, AuthExpired, RunConflict
 
 
@@ -28,6 +30,17 @@ class UpdateBody(BaseModel):
 
 class RunBody(BaseModel):
     simulate: bool = False
+    auto: bool = True  # simulation seulement : False = banc d'essai piloté scénario par scénario
+
+
+class SimPassBody(BaseModel):
+    scenario: str
+
+
+class SimSettingsBody(BaseModel):
+    auto: bool | None = None
+    noise_px: float | None = None
+    speed: float | None = None
 
 
 class AccountBody(BaseModel):
@@ -61,9 +74,31 @@ class GroupBody(BaseModel):
     db_port: int
 
 
+class PkiBody(BaseModel):
+    ips: dict[str, str]
+
+
 class SetupBody(BaseModel):
     mode: str
     group: GroupBody | None = None
+
+
+class CameraBody(BaseModel):
+    id: str
+    source: int | str
+    width: int | None = None
+    height: int | None = None
+    fps: int | None = None
+
+
+class CamerasBody(BaseModel):
+    cameras: list[CameraBody]
+
+
+class LabCalibBody(BaseModel):
+    kind: str  # intrinsics | extrinsics
+    camera: str | None = None
+    count: int | None = None
 
 
 class MachineBody(BaseModel):
@@ -97,8 +132,10 @@ def build_router(service: AppService, require_token) -> APIRouter:
             raise HTTPException(423, str(e))
         except EnrolError as e:
             raise HTTPException(409, str(e))
-        except RunConflict as e:
+        except (RunConflict, LabError) as e:
             raise HTTPException(409, str(e))
+        except CalibrationError as e:
+            raise HTTPException(422, str(e))
         except (SecurityError, ValueError, KeyError) as e:
             raise HTTPException(400, str(e))
 
@@ -196,6 +233,76 @@ def build_router(service: AppService, require_token) -> APIRouter:
     def setup_test(b: GroupBody) -> dict:
         return guard(service.test_group, b.certs, b.db_host, b.db_port)
 
+    @r.post("/setup/pki")
+    def setup_pki(b: PkiBody) -> dict:
+        return guard(service.generate_pki, b.ips)
+
+    @r.get("/cameras/config")
+    def cameras_get(t: str = Depends(sess)) -> dict:
+        return {"cameras": guard(service.get_cameras, t)}
+
+    @r.put("/cameras/config")
+    def cameras_put(b: CamerasBody, t: str = Depends(sess)) -> dict:
+        return {"cameras": guard(service.set_cameras, t, [c.model_dump(exclude_none=True) for c in b.cameras])}
+
+    @r.post("/cameras/detect")
+    def cameras_detect(t: str = Depends(sess)) -> dict:
+        return {"found": guard(service.detect_cameras, t)}
+
+    @r.post("/lab/open")
+    def lab_open(t: str = Depends(sess)) -> dict:
+        return guard(service.lab_open, t)
+
+    @r.post("/lab/close")
+    def lab_close(t: str = Depends(sess)) -> dict:
+        guard(service.lab_close, t)
+        return {"ok": True}
+
+    @r.get("/lab/analysis")
+    def lab_analysis(pose: bool = True, t: str = Depends(sess)) -> dict:
+        return guard(service.lab_analysis, t, pose)
+
+    @r.get("/lab/frame/{cam_id}.jpg")
+    def lab_frame(cam_id: str, t: str = Depends(sess)) -> Response:
+        return Response(content=guard(service.lab_frame, t, cam_id), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+    @r.post("/lab/calibration")
+    def lab_calib_start(b: LabCalibBody, t: str = Depends(sess)) -> dict:
+        return guard(service.lab_start, t, b.kind, b.camera, b.count)
+
+    @r.get("/lab/calibration")
+    def lab_calib_state(t: str = Depends(sess)) -> dict:
+        return guard(service.lab_state, t)
+
+    @r.post("/lab/calibration/finish")
+    def lab_calib_finish(t: str = Depends(sess)) -> dict:
+        return guard(service.lab_finish, t)
+
+    @r.delete("/lab/calibration")
+    def lab_calib_cancel(t: str = Depends(sess)) -> dict:
+        return guard(service.lab_cancel, t)
+
+    @r.get("/system/readiness")
+    def readiness(t: str = Depends(sess)) -> dict:
+        return guard(service.readiness, t)
+
+    @r.get("/backups")
+    def backups_list(t: str = Depends(sess)) -> dict:
+        return guard(service.backups, t)
+
+    @r.post("/backups")
+    def backups_create(t: str = Depends(sess)) -> dict:
+        return guard(service.backup_create, t)
+
+    @r.post("/backups/{name}/restore")
+    def backups_restore(name: str, t: str = Depends(sess)) -> dict:
+        return guard(service.backup_restore, t, name)
+
+    @r.delete("/backups/{name}")
+    def backups_delete(name: str, t: str = Depends(sess)) -> dict:
+        guard(service.backup_delete, t, name)
+        return {"ok": True}
+
     @r.get("/admin/cluster")
     def cluster_get(t: str = Depends(sess)) -> dict:
         return {"machines": guard(service.get_cluster, t)}
@@ -232,7 +339,19 @@ def build_router(service: AppService, require_token) -> APIRouter:
 
     @r.post("/sessions")
     def start(b: RunBody, t: str = Depends(sess)) -> dict:
-        return {"kind": guard(service.start_run, t, b.simulate)}
+        return {"kind": guard(service.start_run, t, b.simulate, b.auto)}
+
+    @r.get("/simulation")
+    def simulation(t: str = Depends(sess)) -> dict:
+        return guard(service.simulation_state, t)
+
+    @r.post("/simulation/pass")
+    def simulation_pass(b: SimPassBody, t: str = Depends(sess)) -> dict:
+        return guard(service.simulation_pass, t, b.scenario)
+
+    @r.put("/simulation/settings")
+    def simulation_settings(b: SimSettingsBody, t: str = Depends(sess)) -> dict:
+        return guard(service.simulation_settings, t, b.auto, b.noise_px, b.speed)
 
     @r.post("/sessions/stop")
     def stop(t: str = Depends(sess)) -> dict:

@@ -2,8 +2,11 @@
 Pur Python (pas de FastAPI). Aucun secret ici : les certificats restent dans leur dossier, seul leur chemin est écrit."""
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
+import secrets
+import shutil
 import ssl
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +16,7 @@ from ..net import pki
 from ..net.wire import Client, NetError, RemoteError
 
 CERT_FILES = ("node.crt", "node.key", "ca.crt")
+PKI_DIR = "pki"  # sous le dossier de données : pki/ca, pki/db, pki/fusion, pki/skeleton, pki/orchestrator
 
 
 def resolve_certs(certs: str | Path, config_dir: Path) -> Path:
@@ -82,3 +86,60 @@ def probe_all(targets: list[tuple[str, str, int]], certs: Path) -> list[dict]:
     with ThreadPoolExecutor(max_workers=max(1, len(targets))) as pool:
         results = list(pool.map(lambda t: probe(t[1], t[2], certs, t[0]), targets))
     return [{"role": r, "host": h, "port": p, **res} for (r, h, p), res in zip(targets, results)]
+
+
+# ---------- certificats du groupe (PKI) : création sans jamais rien écraser ----------
+def pki_status(base: Path) -> dict:
+    """État des certificats générés dans `base` (aucun contenu de clé : seulement la présence des fichiers)."""
+    roles = {r: not certs_missing(base / r) for r in pki.ROLES}
+    ca = (base / "ca" / "ca.key").is_file() and (base / "ca" / "ca.crt").is_file()
+    return {"dir": str(base), "ca": ca, "roles": roles, "folders": {r: str(base / r) for r in pki.ROLES},
+            "any": ca or any(roles.values()), "complete": ca and all(roles.values())}
+
+
+def clean_ips(ips: dict) -> dict[str, str]:
+    """Une adresse IP valide par machine (les certificats portent l'adresse : elle sert à vérifier la machine jointe)."""
+    out: dict[str, str] = {}
+    for role in pki.ROLES:
+        raw = str(ips.get(role, "")).strip()
+        try:
+            ip = ipaddress.ip_address(raw)
+        except ValueError:
+            raise ValueError(f"Adresse IP invalide pour la machine « {role} » : {raw or 'vide'}.") from None
+        if ip.is_unspecified or ip.is_multicast:
+            raise ValueError(f"Adresse IP inutilisable pour la machine « {role} » : {raw}.")
+        out[role] = str(ip)
+    return out
+
+
+def provision_pki(base: Path, ips: dict, days: int = 825) -> dict:
+    """Crée l'autorité (ca/) et le dossier de chaque machine (db/, fusion/, skeleton/, orchestrator/) sous `base`.
+    Refuse dès qu'un de ces dossiers contient déjà quelque chose : une autorité remplacée invaliderait toutes les machines.
+    La clé de l'autorité (ca.key) reste dans `ca/` ; les dossiers des machines n'en contiennent jamais. Rien de secret n'est renvoyé."""
+    ips = clean_ips(ips)
+    targets = ("ca", *pki.ROLES)
+    busy = [n for n in targets if (base / n).exists() and any((base / n).iterdir())]
+    if busy:
+        raise ValueError("Des certificats existent déjà dans " + str(base) + " (" + ", ".join(busy) + ") : rien n'est écrasé. "
+                         "Pour repartir de zéro, supprimez vous-même ce dossier ; les autres machines devront alors recevoir de nouveaux certificats.")
+    base.mkdir(parents=True, exist_ok=True)
+    stage = base / f".staging-{secrets.token_hex(4)}"
+    moved: list[str] = []
+    try:
+        pki.create_ca(stage / "ca")
+        for role in pki.ROLES:
+            pki.issue_node(stage / "ca", stage / role, role, ips[role], days=days)
+        for name in targets:
+            dest = base / name
+            if dest.is_dir():
+                dest.rmdir()  # dossier vide laissé par l'utilisateur
+            (stage / name).replace(dest)
+            moved.append(name)
+    except BaseException:
+        for name in moved:
+            shutil.rmtree(base / name, ignore_errors=True)
+        raise
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    return {"dir": str(base), "ca": str(base / "ca"), "certs": str(base / "orchestrator"), "ips": ips,
+            "folders": {r: str(base / r) for r in pki.ROLES}, "days": days}
