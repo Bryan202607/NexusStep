@@ -113,3 +113,95 @@ def test_group_login_architecture_and_network(tmp_path, certs):
     finally:
         server.stop()
         db.close()
+
+
+# ---------- génération des certificats depuis l'application ----------
+IPS = {"db": LOCAL, "fusion": LOCAL, "skeleton": LOCAL, "orchestrator": LOCAL}
+
+
+def test_provision_pki_builds_the_four_folders_without_leaking_the_authority_key(tmp_path):
+    base = tmp_path / "pki"
+    assert not grp.pki_status(base)["any"]
+    res = grp.provision_pki(base, {**IPS, "db": "192.168.1.11"})
+    assert res["certs"] == str(base / "orchestrator") and res["ips"]["db"] == "192.168.1.11"
+    assert (base / "ca" / "ca.key").is_file()  # la clé de l'autorité reste dans ca/
+    for role in pki.ROLES:
+        assert not grp.certs_missing(base / role)
+        assert not (base / role / "ca.key").exists()  # jamais distribuée avec une machine
+    st = grp.pki_status(base)
+    assert st["complete"] and st["ca"] and all(st["roles"].values()) and st["folders"]["db"] == str(base / "db")
+    assert not any(p.name.startswith(".staging") for p in base.iterdir())  # aucun résidu
+    assert "BEGIN" not in json_dump(res)  # aucune clé ni certificat dans la réponse
+
+
+def json_dump(obj) -> str:
+    import json
+    return json.dumps(obj)
+
+
+def test_provision_pki_never_overwrites_and_validates_addresses(tmp_path):
+    base = tmp_path / "pki"
+    for bad in ({**IPS, "fusion": "pas-une-ip"}, {**IPS, "db": ""}, {**IPS, "skeleton": "0.0.0.0"}, {"db": LOCAL}):
+        with pytest.raises(ValueError):
+            grp.provision_pki(base, bad)
+    assert not base.exists() or not any(base.iterdir())  # une validation refusée n'écrit rien
+    (base / "db").mkdir(parents=True)  # dossier vide laissé par l'utilisateur : accepté
+    grp.provision_pki(base, IPS)
+    key = (base / "ca" / "ca.key").read_bytes()
+    node = (base / "orchestrator" / "node.key").read_bytes()
+    with pytest.raises(ValueError, match="rien n'est écrasé"):
+        grp.provision_pki(base, IPS)
+    assert (base / "ca" / "ca.key").read_bytes() == key and (base / "orchestrator" / "node.key").read_bytes() == node
+
+
+def test_provision_pki_refuses_a_partial_existing_pki(tmp_path):
+    base = tmp_path / "pki"
+    (base / "fusion").mkdir(parents=True)
+    (base / "fusion" / "node.crt").write_text("x")
+    with pytest.raises(ValueError, match="fusion"):
+        grp.provision_pki(base, IPS)
+    assert (base / "fusion" / "node.crt").read_text() == "x" and not (base / "ca").exists()
+
+
+def test_service_generates_certificates_then_group_mode_works_end_to_end(tmp_path):
+    svc, cfgp = _service(tmp_path)
+    st = svc.setup_state()
+    assert st["pki"]["any"] is False and st["pki"]["dir"] == str(tmp_path / "pki")
+    # Avant : exactement le cas de l'écran d'accueil, certificats absents du dossier par défaut.
+    miss = svc.test_group("pki/orchestrator", LOCAL, 7001)
+    assert not miss["up"] and set(miss["missing"]) == set(grp.CERT_FILES) and "fichiers absents" in miss["error"]
+    with pytest.raises(ValueError, match="Certificats manquants : "):
+        svc.set_setup("group", {"certs": "pki/orchestrator", "db_host": LOCAL, "db_port": 7001})
+    res = svc.generate_pki(IPS)
+    assert svc.setup_state()["pki"]["complete"]
+    db = SecureDB.initialize(tmp_path / "m1.db")
+    server = Server(LOCAL, 0, pki.server_context(Path(res["folders"]["db"])), DbService(db).handlers(), {"orchestrator"}).start()
+    try:
+        # Le chemin relatif par défaut du fichier de configuration pointe maintenant sur de vrais certificats.
+        ok = svc.test_group("pki/orchestrator", LOCAL, server.port)
+        assert ok["up"] and ok["missing"] == []
+        assert svc.set_setup("group", {"certs": res["certs"], "db_host": LOCAL, "db_port": server.port})["mode"] == "group"
+        assert load_config(cfgp).mode == "group"
+        with pytest.raises(ValueError, match="rien n'est écrasé"):
+            svc.generate_pki(IPS)
+        # Un certificat d'une autre autorité est refusé par la machine 1 (TLS mutuel).
+        other = tmp_path / "autre"
+        pki.create_ca(other / "ca")
+        pki.issue_node(other / "ca", other / "orchestrator", "orchestrator", LOCAL)
+        assert not grp.probe(LOCAL, server.port, other / "orchestrator", "M1")["up"]
+    finally:
+        server.stop()
+        db.close()
+        svc.shutdown()
+
+
+def test_generate_pki_refused_while_a_session_is_open_or_config_locked(tmp_path):
+    svc, _ = _service(tmp_path)
+    svc.login("admin", "admin")
+    with pytest.raises(PermissionError):
+        svc.generate_pki(IPS)
+    assert not (tmp_path / "pki").exists()
+    svc.shutdown()
+    ro = AppService(load_config(_service(tmp_path)[1]), Hub(), pace=False)  # sans chemin de config : non modifiable
+    with pytest.raises(ValueError, match="non modifiable"):
+        ro.generate_pki(IPS)
