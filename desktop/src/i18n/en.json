@@ -556,5 +556,21 @@
     "busy": "Pass in progress…",
     "queued": "{{n}} waiting",
     "error": "Test bench unavailable: {{msg}}"
+  },
+  "videotest": {
+    "title": "Video test",
+    "open": "Video test",
+    "close": "Close",
+    "intro": "Pick one recorded video per camera (at least two). The real engine processes them: skeleton detection, real calibration and profiles.",
+    "placeholder": "File path, e.g. C:\\\\Videos\\\\cam0.mp4",
+    "rules": "Nothing is written to the official journal and no official session is opened. Videos must match the resolution of their camera's calibration.",
+    "issue": {
+      "few": "Provide at least two videos.",
+      "format": "Unsupported format (mp4, avi, mov, mkv, m4v, webm)."
+    },
+    "cancel": "Cancel",
+    "start": "Start analysis",
+    "loading": "Loading…",
+    "badge": "VIDEO TEST"
   }
 }

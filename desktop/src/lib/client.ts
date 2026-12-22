@@ -28,7 +28,9 @@ export const changePassword = (oldPw: string, next: string) => api<{ ok: boolean
 export const getCalibration = () => api<{ cameras: import("../features/viewport/cameraPose.ts").CalibrationCam[]; balance: boolean; remote?: boolean }>("/calibration");
 export const prepareUpdate = (toVersion: string) => api<{ backup: string }>("/system/prepare-update", { method: "POST", body: JSON.stringify({ to_version: toVersion }) });
 /** `auto` (simulation seulement) : false = banc d'essai piloté scénario par scénario, true = défilement automatique. */
-export const startRun = (simulate: boolean, auto = true) => api<{ kind: string }>("/sessions", { method: "POST", body: JSON.stringify({ simulate, auto }) });
+export const startRun = (simulate: boolean, auto = true, videos?: Record<string, string>) => api<{ kind: string }>("/sessions", { method: "POST", body: JSON.stringify({ simulate, auto, ...(videos ? { videos } : {}) }) });
+export interface VideoProbe { path: string; name: string; width: number; height: number; fps: number; frames: number; seconds: number }
+export const probeVideo = (path: string) => api<VideoProbe>("/video/probe", { method: "POST", body: JSON.stringify({ path }) });
 
 export type SimState =
   | { active: false }

@@ -556,5 +556,21 @@
     "busy": "Passage en cours…",
     "queued": "{{n}} en attente",
     "error": "Banc d'essai indisponible : {{msg}}"
+  },
+  "videotest": {
+    "title": "Test vidéo",
+    "open": "Test vidéo",
+    "close": "Fermer",
+    "intro": "Choisissez une vidéo enregistrée par caméra (au moins deux). Le vrai moteur la traite : détection du squelette, calibration et profils réels.",
+    "placeholder": "Chemin du fichier, ex. C:\\\\Vidéos\\\\cam0.mp4",
+    "rules": "Aucune écriture au journal officiel, aucune session officielle ouverte. Les vidéos doivent avoir la même résolution que la calibration de leur caméra.",
+    "issue": {
+      "few": "Indiquez au moins deux vidéos.",
+      "format": "Format non pris en charge (mp4, avi, mov, mkv, m4v, webm)."
+    },
+    "cancel": "Annuler",
+    "start": "Lancer l'analyse",
+    "loading": "Chargement…",
+    "badge": "TEST VIDÉO"
   }
 }

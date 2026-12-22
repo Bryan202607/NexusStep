@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Play, Square, FlaskConical, Ruler, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, Square, FlaskConical, Ruler, Film, ChevronLeft, ChevronRight } from "lucide-react";
 import { SimPanel } from "../features/simulation/SimPanel.tsx";
 import { Viewport3D } from "../features/viewport/Viewport3D.tsx";
 import type { CameraPose } from "../features/viewport/cameraPose.ts";
 import { FloatingVideo } from "../features/video/FloatingVideo.tsx";
 import { MeasuresPanel } from "../features/measures/MeasuresPanel.tsx";
 import { DecisionBanner, DecisionBadge } from "../features/access/DecisionBanner.tsx";
+import { VideoTestDialog } from "../features/videotest/VideoTestDialog.tsx";
 import { startRun, stopRun } from "../lib/client.ts";
 import { useApp } from "../lib/store.ts";
 import type { Rect } from "../features/layout/floatingWindow.ts";
@@ -25,7 +26,10 @@ export function Dashboard({ cameras = NO_CAMERAS }: { cameras?: CameraPose[] }) 
   const measures = useApp((s) => s.measures);
   const connected = useApp((s) => s.connected);
   const [running, setRunning] = useState(false);
-  const [kind, setKind] = useState<"official" | "simulation" | null>(null);
+  const [kind, setKind] = useState<"official" | "simulation" | "video" | null>(null);
+  const [videoDlg, setVideoDlg] = useState(false);
+  const doneSeen = useRef(0);
+  const notices = useApp((s) => s.notices);
   const [tab, setTab] = useState<"bench" | "measures">("bench");
   const [error, setError] = useState<string | null>(null);
   const [panel, setPanel] = useState(() => readFlag(PREF_PANEL, true));
@@ -44,8 +48,18 @@ export function Dashboard({ cameras = NO_CAMERAS }: { cameras?: CameraPose[] }) 
     try { const r = await startRun(simulate, !simulate); setKind(r.kind === "simulation" ? "simulation" : "official"); setTab("bench"); setRunning(true); }
     catch (e) { setError((e as Error).message); }
   };
+  const startVideo = async (files: Record<string, string>) => {
+    setError(null);
+    doneSeen.current = notices.filter((n) => n.code === "run.video_done").length;
+    await startRun(false, false, files);
+    setKind("video"); setTab("measures"); setRunning(true);
+  };
+  // Le moteur prévient quand la vidéo est finie : la session de test s'arrête d'elle-même.
+  useEffect(() => { if (kind === "video" && notices.filter((n) => n.code === "run.video_done").length > doneSeen.current) { setRunning(false); setKind(null); } }, [notices, kind]);
   const stop = async () => { try { await stopRun(); } finally { setRunning(false); setKind(null); } };
   const simulating = running && kind === "simulation";
+  const videoTesting = running && kind === "video";
+  const camIds = cameras.map((c) => c.id);
 
   return (
     <main className={`grid h-full gap-4 p-4 ${panel ? "grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_420px]" : "grid-cols-[minmax(0,1fr)_64px]"}`}>
@@ -57,6 +71,11 @@ export function Dashboard({ cameras = NO_CAMERAS }: { cameras?: CameraPose[] }) 
             <FlaskConical size={16} aria-hidden />{t("sim.badge")}
           </span>
         )}
+        {videoTesting && (
+          <span role="status" className="ns-grad-violet pointer-events-none absolute bottom-3 start-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-sm font-extrabold tracking-wide shadow-lg">
+            <Film size={16} aria-hidden />{t("videotest.badge")}
+          </span>
+        )}
         <FloatingVideo bounds={bounds} skeletonBox={skeletonBox} />
       </div>
       {!panel ? (
@@ -66,6 +85,7 @@ export function Dashboard({ cameras = NO_CAMERAS }: { cameras?: CameraPose[] }) 
           {!running ? (<>
             <button type="button" className="ns-btn ns-grad !p-2.5" disabled={!connected} aria-label={t("session.start")} title={t("session.start")} onClick={() => run(false)}><Play size={18} aria-hidden /></button>
             <button type="button" className="ns-btn ns-btn-ghost !p-2.5 text-accent2" disabled={!connected} aria-label={t("session.simulate")} title={t("session.simulate")} onClick={() => run(true)}><FlaskConical size={18} aria-hidden /></button>
+            <button type="button" className="ns-btn ns-btn-ghost !p-2.5 text-accent2" disabled={!connected} aria-label={t("videotest.open")} title={t("videotest.open")} onClick={() => setVideoDlg(true)}><Film size={18} aria-hidden /></button>
           </>) : (
             <button type="button" className="ns-btn ns-btn-ghost border-bad !p-2.5 text-bad" aria-label={t("session.stop")} title={t("session.stop")} onClick={stop}><Square size={18} aria-hidden /></button>
           )}
@@ -82,6 +102,7 @@ export function Dashboard({ cameras = NO_CAMERAS }: { cameras?: CameraPose[] }) 
             ? <>
                 <button className="ns-btn ns-grad flex-1 py-3" disabled={!connected} onClick={() => run(false)}><Play size={18} aria-hidden />{t("session.start")}</button>
                 <button className="ns-btn ns-btn-ghost text-accent2" disabled={!connected} onClick={() => run(true)}><FlaskConical size={18} aria-hidden />{t("session.simulate")}</button>
+                <button className="ns-btn ns-btn-ghost text-accent2" disabled={!connected} onClick={() => setVideoDlg(true)}><Film size={18} aria-hidden />{t("videotest.open")}</button>
               </>
             : <button className="ns-btn ns-btn-ghost flex-1 border-bad py-3 text-bad" onClick={stop}><Square size={18} aria-hidden />{t("session.stop")}</button>}
         </div>
@@ -104,6 +125,7 @@ export function Dashboard({ cameras = NO_CAMERAS }: { cameras?: CameraPose[] }) 
         </section>
       </aside>
       )}
+      {videoDlg && <VideoTestDialog cameraIds={camIds} onStart={startVideo} onClose={() => setVideoDlg(false)} />}
     </main>
   );
 }
