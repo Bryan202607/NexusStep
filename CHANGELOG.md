@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.14.0 — 2026-12-21
+- Test vidéo : traiter des vidéos enregistrées avec le vrai moteur (deuxième mode test)
+
 ## 0.13.2 — 2026-12-20
 - Menu seulement sur l'accueil avec bouton Retour, panneau de session et barre de vue reculables, barres de défilement discrètes
 
