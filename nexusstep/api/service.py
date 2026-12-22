@@ -31,6 +31,7 @@ from ..ui.context import AppContext
 from .enrol import EnrolError, EnrolSession
 from . import group as grp
 from . import system as sysm
+from .. import videotest as vt
 from .lab import CameraLab, LabError
 from .hub import Hub
 from .schemas import (AccessState, DecisionPayload, MeasureRow, NotificationPayload, MeasuresPayload, Pose3DPayload, make_envelope)
@@ -593,12 +594,16 @@ class AppService:
         return backup.name
 
     # ---------- passages ----------
-    def start_run(self, token: str, simulate: bool = False, auto: bool = True) -> str:
+    def start_run(self, token: str, simulate: bool = False, auto: bool = True, videos: dict[str, str] | None = None) -> str:
         """Une seule boucle par session. La simulation n'ouvre jamais de session officielle et n'écrit jamais en base.
         `auto` (simulation seulement) : True = défilement automatique, False = banc d'essai piloté scénario par scénario."""
         s = self.session(token)
+        if s.run is not None and not s.run.thread.is_alive():
+            s.run = None  # une vidéo arrivée à sa fin laisse une boucle terminée : la place est libre
         if s.run is not None:
             raise RunConflict("Une boucle de passages est déjà active.")
+        if videos:
+            return self._start_video(s, videos)
         if not simulate and (s.ctx.make_official is None or s.ctx.role not in OFFICIAL_ROLES):
             raise PermissionError("Ce rôle ne peut pas lancer de session officielle.")
         if s.ctx.must_change:
@@ -612,6 +617,27 @@ class AppService:
         s.run = run
         run.thread.start()
         return kind
+
+    def _video_ok(self, s: ApiSession) -> None:
+        if s.ctx.make_video is None:
+            raise PermissionError("Le test vidéo est réservé au Fondateur et au Co-fondateur, en mode Individuel.")
+        if s.ctx.must_change:
+            raise PermissionError("Changement de mot de passe obligatoire.")
+
+    def probe_video(self, token: str, path: str) -> dict:
+        self._video_ok(self.session(token))
+        return vt.probe_video(path)
+
+    def _start_video(self, s: ApiSession, videos: dict[str, str]) -> str:
+        """Test vidéo : le vrai moteur sur des fichiers, magasin en lecture seule, aucun passage officiel."""
+        self._video_ok(s)
+        for raw in videos.values():
+            vt.probe_video(raw)  # refuse tout de suite un fichier absent ou illisible
+        run = Run("video", None, None)  # type: ignore[arg-type]
+        run.thread = threading.Thread(target=self._loop, args=(s, run, lambda: s.ctx.make_video(dict(videos))), daemon=True, name="run-video")
+        s.run = run
+        run.thread.start()
+        return "video"
 
     def stop_run(self, token: str) -> None:
         self._stop_run(self.session(token))
@@ -654,6 +680,7 @@ class AppService:
 
     def _loop(self, s: ApiSession, run: Run, factory) -> None:
         orch = None
+        finished = False
         try:
             self._emit("notification", NotificationPayload(level="info", code=f"run.{run.kind}", message=f"Session {run.kind} démarrée"), s)
             self._emit("decision", DecisionPayload(state=AccessState.ANALYSING, reason="initialisation"), s)
@@ -672,6 +699,10 @@ class AppService:
                     break  # banc d'essai en attente d'un scénario : arrêt demandé
                 self._emit("decision", DecisionPayload(state=AccessState.PENDING), s)
                 res = orch.run_once()
+                if run.kind == "video" and res is None and getattr(orch.capture, "ended", False):
+                    finished = True
+                    self._emit("notification", NotificationPayload(level="info", code="run.video_done", message="Vidéo terminée."), s)
+                    break
                 if res is None:
                     if run.sim is not None and run.sim.current is not None:
                         run.sim.finish(None)
@@ -691,6 +722,10 @@ class AppService:
                 self._emit("decision", dp, s)
                 if run.sim is not None:
                     run.sim.finish(res.green, dp.state.value, res.decision.rms if res.decision else None, dp.nearest_profile, dp.reason)
+                if run.kind == "video" and getattr(orch.capture, "ended", False):
+                    finished = True
+                    self._emit("notification", NotificationPayload(level="info", code="run.video_done", message="Vidéo terminée."), s)
+                    break
                 run.halt.wait((1.5 if run.sim is None or run.sim.auto else 0.3) if self.pace else 0.0)
         except Exception as exc:
             self._emit("decision", DecisionPayload(state=AccessState.ERROR, reason=f"{type(exc).__name__}: {exc}"), s)
@@ -702,7 +737,9 @@ class AppService:
                     except Exception:
                         pass
                 orch.close()
-            if not run.halt.is_set():
+            if finished:
+                self._emit("decision", DecisionPayload(state=AccessState.PENDING, reason="vidéo terminée"), s)
+            elif not run.halt.is_set():
                 self._emit("decision", DecisionPayload(state=AccessState.SESSION_INTERRUPTED), s)
             else:
                 self._emit("decision", DecisionPayload(state=AccessState.PENDING, reason="session arrêtée"), s)

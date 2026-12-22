@@ -16,6 +16,7 @@ from .backends import LocalStore, RemoteStore
 from .config import Config, load_config
 from .net import pki
 from .net.wire import Client
+from .videotest import build_video
 from .orchestrator import build_individual, orchestrator_from_store
 from .security.rbac import Role
 from .security.vault import SecureDB
@@ -156,7 +157,8 @@ def open_context(cfg: Config, db: SecureDB | None, username: str, password: str)
         return AppContext(__version__, "INDIVIDUEL", username, session.role, session.must_change,
                           lambda old, new: db.change_own_password(session, old, new),
                           (lambda: build_individual(cfg, store)) if session.role in OFFICIAL_ROLES else None,
-                          build_test_orchestrator, LocalAdmin(db, session) if session.role in OFFICIAL_ROLES else None)
+                          build_test_orchestrator, LocalAdmin(db, session) if session.role in OFFICIAL_ROLES else None,
+                          (lambda files: build_video(cfg, store, files)) if session.role in OFFICIAL_ROLES else None)
     tls = pki.client_context(cfg.group.certs)
     remote = RemoteStore.login(Client(cfg.group.db_host, cfg.group.db_port, tls, "M1 base de données"), username, password)
     role = Role(remote.role)

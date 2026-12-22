@@ -30,6 +30,7 @@ class UpdateBody(BaseModel):
 
 class RunBody(BaseModel):
     simulate: bool = False
+    videos: dict[str, str] | None = None  # test vidéo : {caméra -> chemin du fichier}
     auto: bool = True  # simulation seulement : False = banc d'essai piloté scénario par scénario
 
 
@@ -99,6 +100,10 @@ class LabCalibBody(BaseModel):
     kind: str  # intrinsics | extrinsics
     camera: str | None = None
     count: int | None = None
+
+
+class VideoProbeBody(BaseModel):
+    path: str
 
 
 class MachineBody(BaseModel):
@@ -339,7 +344,11 @@ def build_router(service: AppService, require_token) -> APIRouter:
 
     @r.post("/sessions")
     def start(b: RunBody, t: str = Depends(sess)) -> dict:
-        return {"kind": guard(service.start_run, t, b.simulate, b.auto)}
+        return {"kind": guard(service.start_run, t, b.simulate, b.auto, b.videos)}
+
+    @r.post("/video/probe")
+    def video_probe(b: VideoProbeBody, t: str = Depends(sess)) -> dict:
+        return guard(service.probe_video, t, b.path)
 
     @r.get("/simulation")
     def simulation(t: str = Depends(sess)) -> dict:

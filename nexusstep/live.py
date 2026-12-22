@@ -40,6 +40,11 @@ class LiveCapture:
     def close(self) -> None:
         self._cap.__exit__(None, None, None)
 
+    @property
+    def ended(self) -> bool:
+        """Toutes les sources sont des vidéos arrivées à leur fin (jamais vrai pour de vraies caméras)."""
+        return self._cap.all_ended()
+
     def _present(self, kps: dict[str, np.ndarray | None]) -> bool:
         seen = sum(1 for k in kps.values() if k is not None and np.all(k[LEGS, 2] >= self.min_score))
         return seen >= self.min_cameras

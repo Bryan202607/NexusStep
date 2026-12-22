@@ -20,3 +20,4 @@ class AppContext:
     make_official: Callable[[], Orchestrator] | None  # None : rôle sans droit de valider un passage réel
     make_test: Callable[[], Orchestrator]
     admin: LocalAdmin | RemoteAdmin | None = None  # None : rôle sans accès à l'administration
+    make_video: Callable[[dict[str, str]], Orchestrator] | None = None  # test vidéo (mode Individuel, rôles officiels) : lecture seule

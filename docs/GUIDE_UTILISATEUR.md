@@ -102,3 +102,16 @@ Les certificats existants ne sont jamais remplacés, et la génération est refu
 Pour changer de mode, déconnectez-vous d'abord : le changement est refusé tant qu'une session est ouverte. En mode Groupé, les identifiants sont ceux de la base de la machine 1.
 
 **Les quatre machines.** Machine 1 : base de données ; machine 2 : fusion 3D (caméras) ; machine 3 : squelette ; machine 4 : orchestration (le poste de l'interface). Dans **Administration → Architecture des machines** (mode Groupé), renseignez l'adresse IP et le port de chaque machine ; l'état en ligne ou hors ligne et le temps de réponse sont actualisés toutes les 10 secondes. Les modifications s'appliquent au démarrage de la session suivante. En mode Groupé, la calibration est gérée par les machines distantes : l'écran des caméras l'indique.
+
+## 11. Test vidéo (traiter des vidéos déjà enregistrées)
+
+Deuxième mode test, à côté de la simulation : au lieu de données synthétiques, le **vrai moteur** (détection du squelette, calibration, profils réels) traite des vidéos enregistrées.
+
+1. Sur la page Surveillance, cliquez sur **Test vidéo** (réservé au Fondateur et au Co-fondateur, mode Individuel).
+2. Pour chaque caméra, collez le chemin d'un fichier (mp4, avi, mov, mkv, m4v, webm). Au moins deux vidéos. En quittant le champ, l'application vérifie le fichier et affiche sa résolution et sa durée.
+3. Cliquez sur **Lancer l'analyse**. Le badge TEST VIDÉO s'affiche ; la session s'arrête d'elle-même à la fin des vidéos.
+
+À savoir :
+- Chaque vidéo doit avoir **la même résolution** que la calibration de sa caméra, et les caméras doivent être calibrées.
+- Rien n'est écrit dans le journal officiel et aucun accès n'est ouvert.
+- Les vidéos doivent être synchronisées (même instant de départ sur toutes les caméras).
